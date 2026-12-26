@@ -50,3 +50,5 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/roxygen2/version: 8.1.2
+URL: https://github.com/PaulESantos/dpolars
+BugReports: https://github.com/PaulESantos/dpolars/issues
