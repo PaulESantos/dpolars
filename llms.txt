@@ -1,0 +1,344 @@
+# dpolars
+
+`dpolars` is a focused R package that provides a **`dplyr` interface
+backed by [Polars](https://pola.rs/)** (`DataFrame` and `LazyFrame`).
+
+It builds directly on the `dplyr` core of
+[`tidypolars`](https://github.com/etiennebacher/tidypolars)
+(v0.20.0.9000, MIT License), removing non-`dplyr` modules (`tidyr`,
+`stringr`, `lubridate`, and file I/O helpers) and expanding coverage
+across `dplyr` verbs, window/ranking helpers, and set operations.
+
+## Why `dpolars`?
+
+- **Single, focused scope**: only `dplyr` verbs, tidyselect/expression
+  translation, and `dplyr` vector helpers on top of Polars.
+- **Eager & Lazy**: works seamlessly on both `dpolars_df` and
+  `dpolars_lf` (created via
+  [`as_dpolars_df()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+  /
+  [`as_dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)).
+- **Lightweight dependencies**: requires `polars (>= 2.0.0)` and
+  `dplyr (> 1.1.4)` without pulling in `tidyr`, `stringr`, or
+  `lubridate`.
+
+## Installation
+
+`polars` is distributed through R-universe:
+
+``` r
+
+Sys.setenv(NOT_CRAN = "true")
+install.packages(
+  "polars",
+  repos = c("https://rpolars.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+For local development of `dpolars`:
+
+``` r
+
+devtools::document()
+devtools::load_all()
+```
+
+## Quick Example
+
+``` r
+
+library(dplyr)
+library(dpolars)
+
+pl_mtcars <- as_dpolars_df(mtcars)
+
+# Daily verbs + new Phase 1 helpers
+pl_mtcars |>
+  filter(if_any(c(mpg, hp), ~ .x > 150)) |>
+  group_by(cyl) |>
+  slice_max(order_by = mpg, n = 2) |>
+  transmute(cyl, mpg, hp, hp_rank = percent_rank(hp), hp_bucket = ntile(hp, 3))
+
+# Cumulative logic and multi-row summaries with reframe()
+pl_mtcars |>
+  reframe(
+    q = c(0.25, 0.5, 0.75),
+    .by = cyl
+  )
+
+# Set operations
+df1 <- as_dpolars_df(tibble::tibble(x = 1:3, y = c("a", "b", "c")))
+df2 <- as_dpolars_df(tibble::tibble(x = 2:4, y = c("b", "c", "d")))
+
+union(df1, df2)
+intersect(df1, df2)
+setdiff(df1, df2)
+symdiff(df1, df2)
+setequal(df1, df1)
+```
+
+## Coverage of `dplyr` Functions
+
+`dpolars` covers **86 of the 100** non-deprecated, in-memory `dplyr`
+data manipulation functions (58 inherited from `tidypolars` + 28 newly
+implemented):
+
+| Category | Functions |
+|:---|:---|
+| **Rows** | `arrange`, `distinct`, `filter`, `filter_out`, `slice`, `slice_head`, `slice_tail`, `slice_sample`, `slice_min`, `slice_max` |
+| **Columns** | `mutate`, `transmute`, `select`, `relocate`, `rename`, `rename_with`, `pull` |
+| **Groups & Summaries** | `group_by`, `ungroup`, `group_vars`, `group_keys`, `group_split`, `rowwise`, `summarize`/`summarise`, `reframe`, `count`, `add_count`, `tally`, `add_tally` |
+| **Joins & Binding** | `inner_join`, `left_join`, `right_join`, `full_join`, `semi_join`, `anti_join`, `cross_join`, `bind_rows_dpolars`, `bind_cols_dpolars` |
+| **Row Mutation** | `rows_append`, `rows_insert`, `rows_update`, `rows_patch`, `rows_upsert`, `rows_delete` |
+| **Set Operations** | `union`, `union_all`, `intersect`, `setdiff`, `symdiff`, `setequal` *(eager only)* |
+| **Selection & Column-wise** | `across`, `if_any`, `if_all`, `pick`, `c_across` *(rowwise)* |
+| **Vector & Window Helpers** | `between`, `case_match`, `case_when`, `coalesce`, `consecutive_id`, `cumall`, `cumany`, `cume_dist`, `cummean`, `dense_rank`, `desc`, `first`, `if_else`, `lag`, `last`, `lead`, `min_rank`, `n`, `n_distinct`, `na_if`, `near`, `nth`, `ntile`, `percent_rank`, `recode_values`, `replace_values`, `replace_when`, `row_number`, `when_all`, `when_any` |
+| **Lazy & Inspection** | `collect`, `compute`, `explain`, `show_query`, `head`, `tail`, `summary`, `as_tibble` |
+
+## Zero Name Conflicts with `dplyr`, `polars`, and `tidypolars`
+
+`dpolars` registers **S3 methods** on its own `dpolars_df` and
+`dpolars_lf` classes (wrapping Polars frames via
+[`as_dpolars_df()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+/
+[`as_dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)),
+so you can load [`library(dplyr)`](https://dplyr.tidyverse.org),
+[`library(polars)`](https://pola-rs.github.io/r-polars/),
+[`library(tidypolars)`](https://tidypolars.etiennebacher.com), and
+[`library(dpolars)`](https://github.com/PaulESantos/dpolars) in **any
+order with zero conflicts**.
+
+- `data.frame` / `tibble` → **`dplyr`**
+- `polars_data_frame` / `polars_lazy_frame` → **`tidypolars`** (and
+  `polars`)
+- `dpolars_df` / `dpolars_lf` → **`dpolars`**
+
+### Out of Scope / Not Yet Implemented (14 functions)
+
+These functions either execute arbitrary R code per group or return
+nested R data frames:
+
+- **Group iteration / nesting**: `group_map`, `group_modify`,
+  `group_walk`, `group_nest`, `group_trim`, `nest_by`, `nest_join`
+- **Context / ordering / display**: `glimpse`, `order_by`, `with_order`,
+  `cur_column`, `cur_group`, `cur_group_id`, `cur_group_rows`
+
+## Attribution & License
+
+`dpolars` is released under the **MIT License**. See
+[LICENSE.md](https://paulesantos.github.io/dpolars/LICENSE.md) for full
+details.
+
+Core translation engine and foundational S3 methods are derived from
+[`tidypolars`](https://github.com/etiennebacher/tidypolars) (Copyright
+(c) 2023 tidypolars authors: Etienne Bacher, Anatoly Tsyplenkov, Yousa
+Mirage).
+
+# Package index
+
+## Data frame verbs
+
+### Rows
+
+Verbs that principally operate on rows.
+
+- [`arrange(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/arrange.dpolars_df.md)
+  : Order rows using column values
+- [`distinct(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/distinct.dpolars_df.md)
+  [`distinct(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/distinct.dpolars_df.md)
+  [`duplicated_rows_dpolars()`](https://paulesantos.github.io/dpolars/reference/distinct.dpolars_df.md)
+  : Remove or keep only duplicated rows in a Data/LazyFrame
+- [`filter(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/filter.dpolars_df.md)
+  [`filter(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/filter.dpolars_df.md)
+  [`filter_out(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/filter.dpolars_df.md)
+  [`filter_out(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/filter.dpolars_df.md)
+  : Keep or drop rows that match a condition
+- [`slice(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice.dpolars_df.md)
+  [`slice(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/slice.dpolars_df.md)
+  : Subset rows using their positions
+- [`slice_tail(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_tail.dpolars_df.md)
+  [`slice_tail(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_tail.dpolars_df.md)
+  [`slice_head(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_tail.dpolars_df.md)
+  [`slice_head(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_tail.dpolars_df.md)
+  [`slice_sample(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_tail.dpolars_df.md)
+  : Subset rows of a Data/LazyFrame
+- [`slice_min(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_min.dpolars_df.md)
+  [`slice_min(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_min.dpolars_df.md)
+  [`slice_max(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_min.dpolars_df.md)
+  [`slice_max(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/slice_min.dpolars_df.md)
+  : Select rows with the lowest or highest values of a variable
+
+### Columns
+
+Verbs that principally operate on columns.
+
+- [`mutate(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/mutate.dpolars_df.md)
+  [`mutate(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/mutate.dpolars_df.md)
+  : Create, modify, and delete columns
+- [`transmute(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/transmute.dpolars_df.md)
+  [`transmute(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/transmute.dpolars_df.md)
+  : Create, modify, and delete columns, keeping only new ones
+- [`pull(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/pull.dpolars_df.md)
+  [`pull(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/pull.dpolars_df.md)
+  : Extract a variable of a Data/LazyFrame
+- [`relocate(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/relocate.dpolars_df.md)
+  [`relocate(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/relocate.dpolars_df.md)
+  : Change column order
+- [`rename(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rename.dpolars_df.md)
+  [`rename(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rename.dpolars_df.md)
+  [`rename_with(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rename.dpolars_df.md)
+  [`rename_with(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rename.dpolars_df.md)
+  : Rename columns
+- [`select(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/select.dpolars_df.md)
+  [`select(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/select.dpolars_df.md)
+  : Select columns from a Data/LazyFrame
+
+### Groups
+
+Verbs that principally operate on groups of rows.
+
+- [`count(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`tally(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`count(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`tally(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`add_count(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`add_count(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`add_tally.dpolars_df()`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  [`add_tally.dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/count.dpolars_df.md)
+  : Count the observations in each group
+- [`group_by(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/group_by.dpolars_df.md)
+  [`ungroup(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/group_by.dpolars_df.md)
+  [`group_by(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/group_by.dpolars_df.md)
+  [`ungroup(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/group_by.dpolars_df.md)
+  : Group by one or more variables
+- [`group_vars(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/group_vars.dpolars_df.md)
+  [`group_vars(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/group_vars.dpolars_df.md)
+  [`group_keys(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/group_vars.dpolars_df.md)
+  [`group_keys(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/group_vars.dpolars_df.md)
+  : Grouping metadata
+- [`group_split(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/group_split.dpolars_df.md)
+  : Grouping metadata
+- [`rowwise(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rowwise.dpolars_df.md)
+  [`rowwise(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rowwise.dpolars_df.md)
+  : Group input by rows
+- [`summarize(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/summarize.dpolars_df.md)
+  [`summarise(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/summarize.dpolars_df.md)
+  [`summarize(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/summarize.dpolars_df.md)
+  [`summarise(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/summarize.dpolars_df.md)
+  : Summarize each group down to one row
+- [`reframe(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/reframe.dpolars_df.md)
+  [`reframe(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/reframe.dpolars_df.md)
+  : Transform each group to an arbitrary number of rows
+
+### Data frames
+
+Verbs that principally operate on pairs of Polars DataFrames or
+LazyFrames.
+
+- [`bind_cols_dpolars()`](https://paulesantos.github.io/dpolars/reference/bind_cols_dpolars.md)
+  : Append multiple Data/LazyFrames next to each other
+- [`bind_rows_dpolars()`](https://paulesantos.github.io/dpolars/reference/bind_rows_dpolars.md)
+  : Stack multiple Data/LazyFrames on top of each other
+- [`union_all(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`union_all(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`union(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`union(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`intersect(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`intersect(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`setdiff(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`setdiff(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`symdiff(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`symdiff(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`setequal(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  [`setequal(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/setops_polars.md)
+  : Set operations for Polars Data/LazyFrames
+- [`rows_append(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_append(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_insert(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_insert(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_delete(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_delete(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_update(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_update(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_patch(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_patch(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_upsert(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  [`rows_upsert(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/rows_polars.md)
+  : Manipulate individual rows of Polars Data/LazyFrames
+- [`left_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`right_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`full_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`inner_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`left_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`right_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`full_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  [`inner_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/mutating-joins.md)
+  : Mutating joins
+- [`semi_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/semi_join.dpolars_df.md)
+  [`anti_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/semi_join.dpolars_df.md)
+  [`semi_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/semi_join.dpolars_df.md)
+  [`anti_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/semi_join.dpolars_df.md)
+  : Filtering joins
+- [`cross_join(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/cross_join.dpolars_df.md)
+  [`cross_join(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/cross_join.dpolars_df.md)
+  : Cross join
+
+## Lazy execution & inspection
+
+Functions to execute, inspect, and convert Polars DataFrames and
+LazyFrames.
+
+- [`compute(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/compute.dpolars_lf.md)
+  [`collect(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/compute.dpolars_lf.md)
+  : Run computations on a LazyFrame
+- [`explain(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/explain.dpolars_lf.md)
+  : Show the optimized and non-optimized query plans
+- [`show_query(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/show_query.dpolars_df.md)
+  [`show_query(`*`<dpolars_lf>`*`)`](https://paulesantos.github.io/dpolars/reference/show_query.dpolars_df.md)
+  : Show the polars code equivalent to the dpolars pipeline
+- [`summary(`*`<dpolars_df>`*`)`](https://paulesantos.github.io/dpolars/reference/summary.dpolars_df.md)
+  : Summary statistics for a Polars DataFrame
+
+## Polars utilities & options
+
+Helper functions, re-exports from `polars`, and global options.
+
+- [`as_dpolars_df()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+  [`as_dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+  [`is_dpolars_df()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+  [`is_dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)
+  :
+
+  Convert or test `dpolars` frames
+
+- [`partition_by_dpolars()`](https://paulesantos.github.io/dpolars/reference/partition_by_dpolars.md)
+  **\[experimental\]** : Helper functions to export data as a
+  partitioned output
+
+- [`reexports`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  [`as_polars_df`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  [`as_polars_lf`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  [`is_polars_lf`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  [`is_polars_df`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  [`is_polars_expr`](https://paulesantos.github.io/dpolars/reference/reexports.md)
+  : Objects exported from other packages
+
+- [`dpolars_options`](https://paulesantos.github.io/dpolars/reference/dpolars_options.md)
+  :
+
+  `dpolars` global options
+
+- [`.dp`](https://paulesantos.github.io/dpolars/reference/dot-dp.md) :
+  Get dpolars function translation without loading their original
+  package
+
+# Articles
+
+### Guides and Examples
+
+- [Equivalences Between dplyr and
+  dpolars](https://paulesantos.github.io/dpolars/articles/dplyr-equivalences.md):
+- [Side-by-Side Examples: dplyr vs
+  dpolars](https://paulesantos.github.io/dpolars/articles/new-verbs-and-sets.md):
+- [Using dplyr and dpolars Together Without
+  Conflicts](https://paulesantos.github.io/dpolars/articles/dplyr-and-dpolars-together.md):
