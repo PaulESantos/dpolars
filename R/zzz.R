@@ -20,16 +20,6 @@
     cli::col_green(cli::symbol$tick),
     " dplyr S3 methods (0 conflicts)"
   )
-  info_line <- paste0(
-    cli::col_blue(cli::symbol$info),
-    " head()/tail() extended for Polars frames (group & query tracking)"
-  )
 
-  msg <- paste0(
-    header, "\n",
-    col_left, "     ", col_right, "\n",
-    info_line
-  )
-
-  packageStartupMessage(msg)
+  packageStartupMessage(paste0(header, "\n", col_left, "     ", col_right))
 }
