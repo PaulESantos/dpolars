@@ -1,0 +1,52 @@
+Package: dpolars
+Type: Package
+Title: dplyr Interface for Polars DataFrames and LazyFrames
+Version: 0.1.0.9000
+Authors@R:
+    c(person(given = "Paul Efren",
+             family = "Santos",
+             role = c("aut", "cre"),
+             email = "maintainer@example.com"),
+      person(given = "Etienne",
+             family = "Bacher",
+             role = c("aut", "cph"),
+             email = "etienne.bacher@protonmail.com",
+             comment = "Original author of tidypolars (MIT license)"),
+      person(given = "Anatoly",
+             family = "Tsyplenkov",
+             role = "ctb",
+             email = "atsyplenkov@fastmail.com",
+             comment = c(ORCID = "0000-0003-4144-8402", "tidypolars contributor")),
+      person(given = "Yousa Mirage",
+             role = "ctb",
+             email = "Yousa-Mirage@foxmail.com",
+             comment = c(ORCID = "0009-0004-5329-1881", GitHub = "Yousa-Mirage", "tidypolars contributor")))
+Description: A focused R package providing a 'dplyr' interface backed by
+    'Polars' DataFrames and LazyFrames. Built from the 'dplyr' core of
+    'tidypolars' (MIT License, copyright 2023 tidypolars authors) and focused
+    on expanding 'dplyr' verb and vector function coverage.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+Depends: R (>= 4.3.0)
+Imports:
+    cli,
+    dplyr (> 1.1.4),
+    lifecycle,
+    polars (>= 2.0.0),
+    rlang (>= 1.1.0),
+    stats,
+    tidyselect,
+    utils,
+    vctrs
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    tibble,
+    withr
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+Config/roxygen2/version: 8.1.2

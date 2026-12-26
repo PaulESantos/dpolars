@@ -1,0 +1,106 @@
+url: https://<tu-usuario>.github.io/dpolars/
+
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#365a7a"
+    secondary: "#0B7189"
+    base_font: {google: "Inter"}
+    code_font: {google: "JetBrains Mono"}
+    line-height-base: 1.65
+
+home:
+  title: "dpolars: dplyr Interface for Polars"
+  description: >
+    A focused R package providing a dplyr interface backed by Polars
+    DataFrames and LazyFrames.
+  links:
+  - text: Equivalencias dplyr vs dpolars
+    href: articles/dplyr-equivalences.html
+  - text: Ver tidypolars (origen MIT)
+    href: https://github.com/etiennebacher/tidypolars
+
+authors:
+  Etienne Bacher:
+    href: https://www.etiennebacher.com
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+- title: Data frame verbs
+
+- subtitle: Rows
+  desc: >
+    Verbs that principally operate on rows.
+  contents:
+  - arrange.polars_data_frame
+  - distinct.polars_data_frame
+  - filter.polars_data_frame
+  - slice.polars_data_frame
+  - slice_tail.polars_data_frame
+  - slice_min.polars_data_frame
+
+- subtitle: Columns
+  desc: >
+    Verbs that principally operate on columns.
+  contents:
+  - mutate.polars_data_frame
+  - transmute.polars_data_frame
+  - pull.polars_data_frame
+  - relocate.polars_data_frame
+  - rename.polars_data_frame
+  - select.polars_data_frame
+
+- subtitle: Groups
+  desc: >
+    Verbs that principally operate on groups of rows.
+  contents:
+  - count.polars_data_frame
+  - group_by.polars_data_frame
+  - group_vars.polars_data_frame
+  - group_split.polars_data_frame
+  - rowwise.polars_data_frame
+  - summarize.polars_data_frame
+  - reframe.polars_data_frame
+
+- subtitle: Data frames
+  desc: >
+    Verbs that principally operate on pairs of Polars DataFrames or LazyFrames.
+  contents:
+  - bind_cols_polars
+  - bind_rows_polars
+  - setops_polars
+  - mutating-joins
+  - semi_join.polars_data_frame
+  - cross_join.polars_data_frame
+
+- title: Lazy execution & inspection
+  desc: >
+    Functions to execute, inspect, and convert Polars DataFrames and LazyFrames.
+  contents:
+  - compute.polars_lazy_frame
+  - explain.polars_lazy_frame
+  - show_query.polars_data_frame
+  - summary.polars_data_frame
+
+- title: Polars utilities & options
+  desc: >
+    Helper functions, re-exports from `polars`, and global options.
+  contents:
+  - partition_by
+  - reexports
+  - tidypolars_options
+  - dot-tp
+
+articles:
+- title: Equivalencias y ejemplos
+  navbar: ~
+  contents:
+  - dplyr-equivalences
+  - new-verbs-and-sets
+
+development:
+  mode: auto
