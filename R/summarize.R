@@ -16,7 +16,7 @@
 #' NULL` by default, whose behavior depends on the number of rows by group in
 #' the output. However, returning several rows by group in `summarize()` is
 #' deprecated (one should use `reframe()` instead), which is why `.groups =
-#' NULL` is not supported by `tidypolars`.
+#' NULL` is not supported by `dpolars`.
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
@@ -50,7 +50,7 @@ summarize.polars_data_frame <- function(
   )
   if (.groups == "rowwise") {
     cli_abort(
-      "{.pkg tidypolars} doesn't support {.code .groups = \"rowwise\"} for now."
+      "{.pkg dpolars} doesn't support {.code .groups = \"rowwise\"} for now."
     )
   }
 
@@ -120,7 +120,7 @@ summarize.polars_data_frame <- function(
     .data
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname summarize.polars_data_frame

@@ -4,7 +4,7 @@
 #' @param ... <[`data-masking`][rlang::args_data_masking]> Variables to group by.
 #' @param sort If `TRUE`, will show the largest groups at the top.
 #' @param name Name of the new column.
-#' @param wt Not supported by tidypolars.
+#' @param wt Not supported by dpolars.
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
@@ -53,7 +53,7 @@ count.polars_data_frame <- function(
       lapply(x, function(y) {
         if (length(y) == 0) {
           cli_abort(
-            "{.pkg tidypolars} doesn't support both named and unnamed inputs in {.fn count}.",
+            "{.pkg dpolars} doesn't support both named and unnamed inputs in {.fn count}.",
             call = rlang::caller_env(4)
           )
         }
@@ -83,7 +83,7 @@ count.polars_data_frame <- function(
       out <- x$select(pl$len()$alias(name))
     }
 
-    return(add_tidypolars_class(out))
+    return(add_dpolars_class(out))
   }
 
   if (is.null(names(polars_exprs))) {
@@ -137,7 +137,7 @@ count.polars_data_frame <- function(
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname count.polars_data_frame
@@ -158,7 +158,7 @@ tally.polars_data_frame <- function(x, wt = NULL, sort = FALSE, name = "n") {
     out <- ungroup(out)
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname count.polars_data_frame
@@ -199,7 +199,7 @@ add_count.polars_data_frame <- function(
       lapply(x, function(y) {
         if (length(y) == 0) {
           cli_abort(
-            "{.pkg tidypolars} doesn't support both named and unnamed inputs in {.fn add_count}.",
+            "{.pkg dpolars} doesn't support both named and unnamed inputs in {.fn add_count}.",
             call = rlang::caller_env(4)
           )
         }
@@ -227,7 +227,7 @@ add_count.polars_data_frame <- function(
       out <- x$with_columns(pl$len()$alias(name))
     }
 
-    return(add_tidypolars_class(out))
+    return(add_dpolars_class(out))
   }
 
   if (is.null(names(polars_exprs))) {
@@ -269,7 +269,7 @@ add_count.polars_data_frame <- function(
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname count.polars_data_frame

@@ -39,7 +39,7 @@ pull.polars_data_frame <- function(.data, var = -1, name = NULL, ...) {
     tidyselect::vars_pull(data_names, !!name_quo)
   }
 
-  out <- add_tidypolars_class(.data)
+  out <- add_dpolars_class(.data)
   cols <- unique(c(var, name))
   exprs <- lapply(cols, \(col) pl$col(col))
   out <- out$select(!!!exprs) |>

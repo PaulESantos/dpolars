@@ -42,9 +42,9 @@
 #' functions.
 #'
 #' If a Polars built-in replacement doesn't exist (for example for custom
-#' functions), then `tidypolars` will throw an error. See the vignette on Polars
+#' functions), then `dpolars` will throw an error. See the vignette on Polars
 #' expressions to know how to write custom functions that are accepted by
-#' `tidypolars`.
+#' `dpolars`.
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
@@ -146,7 +146,7 @@ mutate.polars_data_frame <- function(
     }))
     shadowed <- which(grps %in% targets)
     if (length(shadowed) > 0) {
-      new_grp_names <- paste0("__tidypolars_mutate_group_", shadowed, "__")
+      new_grp_names <- paste0("__dpolars_mutate_group_", shadowed, "__")
       # Keep adding underscores until all temp names are absent from the data.
       # Unlikely but would return wrong results if it happened.
       while (any(new_grp_names %in% current_names)) {
@@ -260,7 +260,7 @@ mutate.polars_data_frame <- function(
     .data
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname mutate.polars_data_frame
@@ -301,7 +301,7 @@ transmute.polars_data_frame <- function(.data, ...) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname transmute.polars_data_frame

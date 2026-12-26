@@ -73,9 +73,9 @@ syntax under the hood so that you can continue using the classic R syntax and
 functions.
 
 If a Polars built-in replacement doesn't exist (for example for custom
-functions), then \code{tidypolars} will throw an error. See the vignette on Polars
+functions), then \code{dpolars} will throw an error. See the vignette on Polars
 expressions to know how to write custom functions that are accepted by
-\code{tidypolars}.
+\code{dpolars}.
 }
 \examples{
 \dontshow{if (require("dplyr", quietly = TRUE)) withAutoprint(\{ # examplesIf}

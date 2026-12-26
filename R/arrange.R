@@ -68,7 +68,7 @@ arrange.polars_data_frame <- function(.data, ..., .by_group = FALSE) {
       group_by(all_of(grps), maintain_order = mo)
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @export

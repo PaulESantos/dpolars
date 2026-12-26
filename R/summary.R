@@ -21,5 +21,5 @@ summary.polars_data_frame <- function(
     cli_abort("All values of {.code percentiles} must be between 0 and 1.")
   }
   out <- object$describe(percentiles)
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }

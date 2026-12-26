@@ -39,7 +39,7 @@ group_by.polars_data_frame <- function(
   .data <- tag_frame(.data, substitute(.data))
   if (isFALSE(.drop)) {
     cli_abort(
-      "{.pkg tidypolars} doesn't support {.code .drop = FALSE} in {.fn group_by}."
+      "{.pkg dpolars} doesn't support {.code .drop = FALSE} in {.fn group_by}."
     )
   }
 
@@ -67,7 +67,7 @@ group_by.polars_data_frame <- function(
   .data2 <- .data$clone()
   attr(.data2, "pl_grps") <- vars
   attr(.data2, "maintain_grp_order") <- maintain_order
-  add_tidypolars_class(.data2)
+  add_dpolars_class(.data2)
 }
 
 #' @param x A Polars Data/LazyFrame

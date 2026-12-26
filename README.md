@@ -82,6 +82,8 @@ setequal(df1, df1)
 
 `dpolars` registers **S3 methods** on `dplyr`'s generics (instead of masking `filter()`, `select()`, `mutate()`, etc.), so you can load `library(dplyr)` and `library(dpolars)` in **any order with zero masking conflicts**. Plain `data.frame` / `tibble` objects continue dispatching to `dplyr`, while `polars_data_frame` / `polars_lazy_frame` objects dispatch to `dpolars`.
 
+> **Note**: Do not load `dpolars` and `tidypolars` in the same R session — both register S3 methods for `dplyr` generics on `polars_data_frame` / `polars_lazy_frame`.
+
 ### Out of Scope / Not Yet Implemented (14 functions)
 
 These functions either execute arbitrary R code per group or return nested R data frames:

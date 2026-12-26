@@ -7,9 +7,9 @@ check_polars_data <- function(x, env = caller_env()) {
   }
 }
 
-add_tidypolars_class <- function(x) {
-  if (!inherits(x, "tidypolars")) {
-    class(x) <- c("tidypolars", class(x))
+add_dpolars_class <- function(x) {
+  if (!inherits(x, "dpolars")) {
+    class(x) <- c("dpolars", class(x))
   }
   x
 }
@@ -28,7 +28,7 @@ with_polars_errors <- function(expr, call = caller_env()) {
       }
       error <- paste(c(conditionMessage(e), e$body), collapse = "\n")
       # Polars adds a message "This error occurred in the following expression...",
-      # which is helpful for Python users but just confusing for tidypolars users.
+      # which is helpful for Python users but just confusing for dpolars users.
       error <- gsub("\\s+This error occurred in.*", "", error)
       # cli collapses newlines into spaces, so we use cli's hard line breaks instead (\f)
       error <- gsub("\n+", "\f", error)

@@ -123,7 +123,7 @@ translate_dots <- function(.data, ..., env, caller, auto_name = FALSE) {
 #' mutate(df, a = 1, x = my_fun(a))
 #' ```
 #' then `my_fun(a)` would now use a column and this would error with
-#' "tidypolars doesn't how to translate `my_fun()`".
+#' "dpolars doesn't how to translate `my_fun()`".
 #'
 #' @return A full polars expression
 #' @noRd
@@ -227,9 +227,9 @@ translate <- function(
   if (
     length(expr) == 1 &&
       is.character(expr) &&
-      startsWith(expr, ".__tidypolars__across_fn")
+      startsWith(expr, ".__dpolars__across_fn")
   ) {
-    col_name <- gsub(".__tidypolars__across_fn.*---", "", expr)
+    col_name <- gsub(".__dpolars__across_fn.*---", "", expr)
     expr <- gsub("---.*", "", expr)
     foo <- sym(expr)
     expr <- enquo(foo)
@@ -291,8 +291,8 @@ translate <- function(
         name <- paste0(name[[2]], "::", name[[3]])
       }
 
-      # e.g. `.tp$str_extract_stringr()`.
-      if (length(name) == 3 && name[[1]] == "$" && name[[2]] == ".tp") {
+      # e.g. `.dp$str_extract_stringr()`.
+      if (length(name) == 3 && name[[1]] == "$" && name[[2]] == ".dp") {
         name <- paste0("pl_", name[[3]])
         args <- call_args(expr)
         args <- lapply(
@@ -306,10 +306,10 @@ translate <- function(
         )
         accepted_args <- names(formals(name))
         if ("..." %in% accepted_args) {
-          args[["__tidypolars__new_vars"]] <- as.list(new_vars)
-          args[["__tidypolars__env"]] <- env
-          args[["__tidypolars__caller"]] <- caller
-          args[["__tidypolars__expr_uses_col"]] <- expr_uses_col
+          args[["__dpolars__new_vars"]] <- as.list(new_vars)
+          args[["__dpolars__env"]] <- env
+          args[["__dpolars__caller"]] <- caller
+          args[["__dpolars__expr_uses_col"]] <- expr_uses_col
         }
         return(do.call(name, args))
       }
@@ -614,10 +614,10 @@ translate <- function(
           fn <- if (is_if_else) dplyr::if_else else base::ifelse
           args <- call_args(call_match(expr, fn))
           args$.data <- .data
-          args[["__tidypolars__new_vars"]] <- as.list(new_vars)
-          args[["__tidypolars__env"]] <- env
-          args[["__tidypolars__caller"]] <- caller
-          args[["__tidypolars__expr_uses_col"]] <- expr_uses_col
+          args[["__dpolars__new_vars"]] <- as.list(new_vars)
+          args[["__dpolars__env"]] <- env
+          args[["__dpolars__caller"]] <- caller
+          args[["__dpolars__expr_uses_col"]] <- expr_uses_col
           if ("condition" %in% names(args)) {
             idx <- which(names(args) == "condition")
             names(args)[idx] <- "test"
@@ -680,7 +680,7 @@ translate <- function(
           if (length(unexpected_names) > 0) {
             rlang::warn(
               c(
-                "tidypolars only supports the argument `ignore_case` in `regex()`.",
+                "dpolars only supports the argument `ignore_case` in `regex()`.",
                 "i" = paste(
                   "Unexpected argument(s):",
                   toString(unexpected_names)
@@ -750,7 +750,7 @@ translate <- function(
       if (
         !is_known &&
           !(name %in% c(known_ops, user_defined)) &&
-          !startsWith(obj_name, ".__tidypolars__across_fn")
+          !startsWith(obj_name, ".__dpolars__across_fn")
       ) {
         args <- lapply(
           as.list(expr[-1]),
@@ -778,7 +778,7 @@ translate <- function(
       # - or undefined function (typo, not run in the global env, etc.)
 
       if (!is_known && !(name %in% c(known_ops, user_defined))) {
-        if (startsWith(obj_name, ".__tidypolars__across_fn")) {
+        if (startsWith(obj_name, ".__dpolars__across_fn")) {
           fn <- eval_bare(global_env()[[obj_name]])
           col_name <- sym(col_name)
           args <- translate(
@@ -805,15 +805,15 @@ translate <- function(
             )
           }
         } else {
-          if (isTRUE(getOption("tidypolars_fallback_to_r", FALSE))) {
+          if (isTRUE(getOption("dpolars_fallback_to_r", FALSE))) {
             data_df <- as.data.frame(.data)
             out <- eval_tidy(expr, data = data_df)
             return(polars_constant(out))
           }
           if (!is.null(fn_names$pkg)) {
-            msg <- "{.pkg tidypolars} doesn't know how to translate this function: {.fn {fn_names$orig_name}} (from package {.pkg {fn_names$pkg}})."
+            msg <- "{.pkg dpolars} doesn't know how to translate this function: {.fn {fn_names$orig_name}} (from package {.pkg {fn_names$pkg}})."
           } else {
-            msg <- "{.pkg tidypolars} doesn't know how to translate this function: {.fn {fn_names$orig_name}}."
+            msg <- "{.pkg dpolars} doesn't know how to translate this function: {.fn {fn_names$orig_name}}."
           }
           # Only suggest opening an issue for functions coming from other pkgs,
           # not for custom functions.
@@ -828,7 +828,7 @@ translate <- function(
           }
           msg <- c(
             msg,
-            i = "See {.code ?tidypolars_options} to set automatic fallback to R to handle unknown functions."
+            i = "See {.code ?dpolars_options} to set automatic fallback to R to handle unknown functions."
           )
           cli_abort(msg, call = env)
         }
@@ -884,15 +884,15 @@ translate <- function(
           } else {
             accepted_args <- names(formals(name))
             if ("..." %in% accepted_args) {
-              args[["__tidypolars__new_vars"]] <- as.list(new_vars)
-              args[["__tidypolars__env"]] <- env
-              args[["__tidypolars__expr_uses_col"]] <- expr_uses_col
+              args[["__dpolars__new_vars"]] <- as.list(new_vars)
+              args[["__dpolars__env"]] <- env
+              args[["__dpolars__expr_uses_col"]] <- expr_uses_col
             }
             do.call(name, args)
           }
         },
         error = function(e) {
-          if (!inherits(e, "tidypolars_error")) {
+          if (!inherits(e, "dpolars_error")) {
             cli_abort(
               c(
                 "Error while running function {.fn {fn_names$orig_name}} in Polars.",
@@ -934,11 +934,11 @@ get_user_defined_functions <- function(caller) {
 # exists in the R function but will not be used in the polars function.
 check_empty_dots <- function(...) {
   dots <- get_dots(...)
-  env <- dots[["__tidypolars__env"]]
-  dots[["__tidypolars__new_vars"]] <- NULL
-  dots[["__tidypolars__env"]] <- NULL
-  dots[["__tidypolars__expr_uses_col"]] <- NULL
-  dots[["__tidypolars__caller"]] <- NULL
+  env <- dots[["__dpolars__env"]]
+  dots[["__dpolars__new_vars"]] <- NULL
+  dots[["__dpolars__env"]] <- NULL
+  dots[["__dpolars__expr_uses_col"]] <- NULL
+  dots[["__dpolars__caller"]] <- NULL
 
   if (length(dots) == 0) {
     return(invisible())
@@ -948,25 +948,25 @@ check_empty_dots <- function(...) {
     call_name()
   fn <- gsub("^pl\\_", "", fn)
 
-  rlang_action <- getOption("tidypolars_unknown_args", "warn")
+  rlang_action <- getOption("dpolars_unknown_args", "warn")
   if (rlang_action == "warn") {
     cli_warn(
       c(
-        "{.pkg tidypolars} doesn't know how to use some arguments of {.fn {fn}}.",
+        "{.pkg dpolars} doesn't know how to use some arguments of {.fn {fn}}.",
         "i" = "The following argument(s) will be ignored: {.val {names(dots)}}."
       )
     )
   } else if (rlang_action == "error") {
     cli_abort(
       c(
-        "{.pkg tidypolars} doesn't know how to use some arguments of {.fn {fn}}: {.val {names(dots)}}.",
-        i = "Use {.code options(tidypolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
+        "{.pkg dpolars} doesn't know how to use some arguments of {.fn {fn}}: {.val {names(dots)}}.",
+        i = "Use {.code options(dpolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
       ),
       call = env
     )
   } else {
     cli_abort(
-      "The global option {.code tidypolars_unknown_args} only accepts \"warn\" and \"error\"."
+      "The global option {.code dpolars_unknown_args} only accepts \"warn\" and \"error\"."
     )
   }
 }
@@ -975,10 +975,10 @@ check_empty_dots <- function(...) {
 # apply directly `...`.
 clean_dots <- function(...) {
   dots <- get_dots(...)
-  dots[["__tidypolars__new_vars"]] <- NULL
-  dots[["__tidypolars__env"]] <- NULL
-  dots[["__tidypolars__expr_uses_col"]] <- NULL
-  dots[["__tidypolars__caller"]] <- NULL
+  dots[["__dpolars__new_vars"]] <- NULL
+  dots[["__dpolars__env"]] <- NULL
+  dots[["__dpolars__expr_uses_col"]] <- NULL
+  dots[["__dpolars__caller"]] <- NULL
   dots
 }
 
@@ -986,22 +986,22 @@ clean_dots <- function(...) {
 # pl_ifelse())
 new_vars_from_dots <- function(...) {
   dots <- get_dots(...)
-  dots[["__tidypolars__new_vars"]]
+  dots[["__dpolars__new_vars"]]
 }
 
 env_from_dots <- function(...) {
   dots <- get_dots(...)
-  dots[["__tidypolars__env"]]
+  dots[["__dpolars__env"]]
 }
 
 expr_uses_col_from_dots <- function(...) {
   dots <- get_dots(...)
-  dots[["__tidypolars__expr_uses_col"]]
+  dots[["__dpolars__expr_uses_col"]]
 }
 
 caller_from_dots <- function(...) {
   dots <- get_dots(...)
-  dots[["__tidypolars__caller"]]
+  dots[["__dpolars__caller"]]
 }
 
 add_pkg_suffix <- function(name, known_ops, user_defined) {
@@ -1051,11 +1051,11 @@ add_pkg_suffix <- function(name, known_ops, user_defined) {
 is_function_known <- function(name) {
   ev <- try(environment(eval(parse(text = name))), silent = TRUE)
   if (inherits(ev, "try-error")) {
-    env_tidypolars <- NULL
+    env_dpolars <- NULL
   } else {
-    env_tidypolars <- ev
+    env_dpolars <- ev
   }
-  !is.null(env_tidypolars[[name]])
+  !is.null(env_dpolars[[name]])
 }
 
 # this function takes a list of expressions and outputs a nested list. Each
@@ -1157,7 +1157,7 @@ reorder_exprs <- function(exprs) {
 # Check rowwise when we have a named arg (e.g mean(c(x, y)))
 check_rowwise <- function(x = NULL, ...) {
   dots <- get_dots(...)
-  is_rowwise <- dots[["__tidypolars__env"]]$is_rowwise
+  is_rowwise <- dots[["__dpolars__env"]]$is_rowwise
   if (is.list(x) && isTRUE(is_rowwise)) {
     out <- pl$concat_list(!!!x)
   } else {
@@ -1169,11 +1169,11 @@ check_rowwise <- function(x = NULL, ...) {
 # Check rowwise when we have dots (e.g sum(x, y, 1, z))
 check_rowwise_dots <- function(...) {
   dots <- get_dots(...)
-  is_rowwise <- dots[["__tidypolars__env"]]$is_rowwise
-  dots[["__tidypolars__new_vars"]] <- NULL
-  dots[["__tidypolars__env"]] <- NULL
-  dots[["__tidypolars__expr_uses_col"]] <- NULL
-  dots[["__tidypolars__caller"]] <- NULL
+  is_rowwise <- dots[["__dpolars__env"]]$is_rowwise
+  dots[["__dpolars__new_vars"]] <- NULL
+  dots[["__dpolars__env"]] <- NULL
+  dots[["__dpolars__expr_uses_col"]] <- NULL
+  dots[["__dpolars__caller"]] <- NULL
 
   dots <- flatten_exprs(dots)
 
@@ -1256,7 +1256,7 @@ is_null_constant <- function(x) {
 }
 
 # Needed for show_query(): virtually the same as `as_polars_expr(x, as_lit = TRUE)`
-# for non-polars objects but uses `$.tidypolars` so that we can record the call.
+# for non-polars objects but uses `$.dpolars` so that we can record the call.
 as_lit_expr <- function(x) {
   if (inherits(x, "polars_object")) {
     as_polars_expr(x, as_lit = TRUE)
@@ -1303,19 +1303,19 @@ check_timezone <- function(tz, empty_allowed = FALSE) {
   # polars_expr_to_r() doesn't return an R object in this case.
   if (is_polars_expr(tz)) {
     cli_abort(
-      "{.pkg tidypolars} cannot pass a variable of the data as timezone."
+      "{.pkg dpolars} cannot pass a variable of the data as timezone."
     )
   }
 
   if (length(tz) > 1) {
     cli_abort(
-      "{.pkg tidypolars} cannot use several timezones in a single column."
+      "{.pkg dpolars} cannot use several timezones in a single column."
     )
   }
 
   if (is.na(tz)) {
     cli_abort(
-      "This expression in {.pkg tidypolars} doesn't support `NA` timezone."
+      "This expression in {.pkg dpolars} doesn't support `NA` timezone."
     )
   }
 
@@ -1324,7 +1324,7 @@ check_timezone <- function(tz, empty_allowed = FALSE) {
       return(NULL)
     } else {
       cli_abort(
-        "This expression in {.pkg tidypolars} doesn't support empty timezone."
+        "This expression in {.pkg dpolars} doesn't support empty timezone."
       )
     }
   }

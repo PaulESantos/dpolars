@@ -44,7 +44,7 @@ rename.polars_data_frame <- function(.data, ...) {
   if (length(grps) > 0) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rename.polars_data_frame
@@ -78,7 +78,7 @@ rename_with.polars_data_frame <- function(
   if (length(grps) > 0) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rename.polars_data_frame

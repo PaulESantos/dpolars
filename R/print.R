@@ -6,7 +6,7 @@
 #' @export
 #' @noRd
 
-print.tidypolars <- function(x, ...) {
+print.dpolars <- function(x, ...) {
   # nocov start
   grps <- attributes(x)$pl_grps
   is_grouped <- !is.null(grps)

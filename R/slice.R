@@ -39,7 +39,7 @@ slice_tail.polars_data_frame <- function(.data, ..., n, by = NULL) {
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname slice_tail.polars_data_frame
@@ -70,7 +70,7 @@ slice_head.polars_data_frame <- function(.data, ..., n, by = NULL) {
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname slice_tail.polars_data_frame
@@ -114,7 +114,7 @@ slice_sample.polars_data_frame <- function(
   }
 
   if (is_grouped) {
-    temp_row <- "__tidypolars_slice_sample_row__"
+    temp_row <- "__dpolars_slice_sample_row__"
     row_expr <- pl$struct(names(.data))
 
     sample_expr <- if (isFALSE(replace) && !is.null(n) && isTRUE(n >= 0)) {
@@ -146,7 +146,7 @@ slice_sample.polars_data_frame <- function(
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' Subset rows using their positions
@@ -176,7 +176,7 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
 
   dots <- rlang::enquos(...)
   if (length(dots) == 0) {
-    return(add_tidypolars_class(.data))
+    return(add_dpolars_class(.data))
   }
 
   idx_vals <- unlist(
@@ -192,7 +192,7 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
     } else {
       out
     }
-    return(add_tidypolars_class(out))
+    return(add_dpolars_class(out))
   }
 
   if (!is.numeric(idx_vals) || any(idx_vals != trunc(idx_vals))) {
@@ -267,7 +267,7 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname slice.polars_data_frame
@@ -446,5 +446,5 @@ slice_minmax_impl <- function(
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }

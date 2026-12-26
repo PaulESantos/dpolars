@@ -42,7 +42,7 @@ reframe.polars_data_frame <- function(.data, ..., .by = NULL) {
     } else {
       out <- .data$group_by(grps, .maintain_order = mo)$agg()
     }
-    return(add_tidypolars_class(out))
+    return(add_dpolars_class(out))
   }
 
   out <- .data
@@ -74,7 +74,7 @@ reframe.polars_data_frame <- function(.data, ..., .by = NULL) {
 
   # reframe() always returns an ungrouped frame
   out <- ungroup(out)
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname reframe.polars_data_frame

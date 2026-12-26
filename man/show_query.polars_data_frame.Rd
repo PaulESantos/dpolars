@@ -3,14 +3,14 @@
 \name{show_query.polars_data_frame}
 \alias{show_query.polars_data_frame}
 \alias{show_query.polars_lazy_frame}
-\title{Show the polars code equivalent to the tidypolars pipeline}
+\title{Show the polars code equivalent to the dpolars pipeline}
 \usage{
 \method{show_query}{polars_data_frame}(x, ...)
 
 \method{show_query}{polars_lazy_frame}(x, ...)
 }
 \arguments{
-\item{x}{A Polars Data/LazyFrame that went through \code{tidypolars} functions.}
+\item{x}{A Polars Data/LazyFrame that went through \code{dpolars} functions.}
 
 \item{...}{Dots which should be empty.}
 }
@@ -19,14 +19,14 @@ The input, invisibly. This function is called for its side effect
 of printing the polars query.
 }
 \description{
-\code{show_query()} prints the pure \code{polars} code that \code{tidypolars} runs in the
+\code{show_query()} prints the pure \code{polars} code that \code{dpolars} runs in the
 background. This code can be copy-pasted and run with \code{polars} only (the
 input data must be assigned to the name displayed in the first line of the
 query).
 
 Recording the query is \strong{disabled} by default, meaning that \code{show_query()} will
 error with an informative message. It can be enabled with
-\code{options(tidypolars_record_query = TRUE)} (see \link{tidypolars_options}).
+\code{options(dpolars_record_query = TRUE)} (see \link{dpolars_options}).
 }
 \details{
 To keep the output readable and close to hand-written \code{polars} code, R
@@ -50,7 +50,7 @@ for the available themes).
 \examples{
 \dontshow{if (require("dplyr", quietly = TRUE) & require("withr", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 withr::with_options(
-  list(tidypolars_record_query = TRUE),
+  list(dpolars_record_query = TRUE),
   mtcars |>
     as_polars_lf() |>
     filter(cyl == 4) |>

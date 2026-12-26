@@ -48,7 +48,7 @@ union_all.polars_data_frame <- function(x, y, ...) {
   cols <- check_setop_inputs(x, y)
   y <- y$select(!!!cols)
   out <- with_polars_errors(pl$concat(x, y, how = "vertical_relaxed"))
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname setops_polars
@@ -68,7 +68,7 @@ union.polars_data_frame <- function(x, y, ...) {
       maintain_order = TRUE
     )
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname setops_polars
@@ -88,7 +88,7 @@ intersect.polars_data_frame <- function(x, y, ...) {
       maintain_order = TRUE
     )
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname setops_polars
@@ -108,7 +108,7 @@ setdiff.polars_data_frame <- function(x, y, ...) {
       maintain_order = TRUE
     )
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname setops_polars
@@ -130,7 +130,7 @@ symdiff.polars_data_frame <- function(x, y, ...) {
       maintain_order = TRUE
     )
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname setops_polars

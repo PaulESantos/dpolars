@@ -55,7 +55,7 @@ pl_any <- function(..., na.rm = FALSE) {
 pl_anyNA <- function(x, recursive = FALSE) {
   if (!missing(recursive)) {
     cli_abort(
-      "Argument {.code recursive} is not supported by {.pkg tidypolars}."
+      "Argument {.code recursive} is not supported by {.pkg dpolars}."
     )
   }
   x$has_nulls()
@@ -599,7 +599,7 @@ pl_var <- function(x, y = NULL, na.rm = FALSE, use) {
   # determine that from inside the expression.
   if (use == "all.obs") {
     cli::cli_abort(
-      "{.pkg tidypolars} doesn't support {.arg use = \"all.obs\"}."
+      "{.pkg dpolars} doesn't support {.arg use = \"all.obs\"}."
     )
   }
 

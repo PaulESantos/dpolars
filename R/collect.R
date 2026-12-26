@@ -35,7 +35,7 @@
 #' `simplify_expression`. Default is `FALSE`.
 #' @param engine The engine name to use for processing the query. One of the
 #' followings:
-#' - `"auto"` (default): Select the engine automatically. As of `tidypolars` 0.20.0,
+#' - `"auto"` (default): Select the engine automatically. As of `dpolars` 0.20.0,
 #'   the `"streaming"` engine will be used by default.
 #' - `"in-memory"`: Use the in-memory engine.
 #' - `"streaming"`: Use the streaming engine, usually faster and can handle
@@ -112,7 +112,7 @@ compute.polars_lazy_frame <- function(
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname compute.polars_lazy_frame

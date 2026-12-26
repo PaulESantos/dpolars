@@ -54,7 +54,7 @@
 #' Arguments that are supported by the original implementation in the tidyverse
 #' but are not listed above will throw a warning by default if they are
 #' specified. To change this behavior to error instead, use
-#' `options(tidypolars_unknown_args = "error")`.
+#' `options(dpolars_unknown_args = "error")`.
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
@@ -538,7 +538,7 @@ join_ <- function(x, y, by = NULL, how, suffix, na_matches, relationship) {
     out <- out$select(!!!c(x_out, y_out))
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 unpack_join_by <- function(by) {

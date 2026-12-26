@@ -62,7 +62,7 @@ relocate.polars_data_frame <- function(
 
   vars <- tidyselect_dots(.data, ..., with_renaming = TRUE)
   if (length(vars) == 0) {
-    return(add_tidypolars_class(.data))
+    return(add_dpolars_class(.data))
   }
 
   selected_names <- names_data[unname(vars)]
@@ -114,7 +114,7 @@ relocate.polars_data_frame <- function(
   if (length(grps) > 0) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname relocate.polars_data_frame

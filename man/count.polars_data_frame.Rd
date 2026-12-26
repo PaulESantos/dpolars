@@ -32,7 +32,7 @@ add_tally.polars_lazy_frame(x, wt = NULL, sort = FALSE, name = "n")
 
 \item{...}{<\code{\link[rlang:args_data_masking]{data-masking}}> Variables to group by.}
 
-\item{wt}{Not supported by tidypolars.}
+\item{wt}{Not supported by dpolars.}
 
 \item{sort}{If \code{TRUE}, will show the largest groups at the top.}
 

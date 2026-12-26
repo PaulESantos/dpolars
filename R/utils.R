@@ -89,15 +89,15 @@ select_by_name_or_position <- function(expr, name, position, default, env) {
 }
 
 # Check that dots are not used, but throw a custom error when some args are
-# supported by tidyverse but not tidypolars.
+# supported by tidyverse but not dpolars.
 check_dots_empty_ignore <- function(..., .unsupported = NULL) {
   dots <- enquos(...)
-  rlang_action <- getOption("tidypolars_unknown_args", "warn")
+  rlang_action <- getOption("dpolars_unknown_args", "warn")
   unsupported_dots <- names(dots[.unsupported])
   unsupported_dots <- unsupported_dots[!is.na(unsupported_dots)]
 
   if (length(unsupported_dots) > 0) {
-    msg <- "{qty(unsupported_dots)} Argument{?s} {.code {unsupported_dots}} {?is/are} not supported by {.pkg tidypolars}."
+    msg <- "{qty(unsupported_dots)} Argument{?s} {.code {unsupported_dots}} {?is/are} not supported by {.pkg dpolars}."
 
     if (rlang_action == "warn") {
       cli_warn(msg, call = caller_env())
@@ -105,7 +105,7 @@ check_dots_empty_ignore <- function(..., .unsupported = NULL) {
       cli_abort(
         c(
           msg,
-          "i" = "Use {.code options(tidypolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
+          "i" = "Use {.code options(dpolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
         ),
         call = caller_env()
       )
@@ -128,13 +128,13 @@ check_unsupported_arg <- function(...) {
     dots[["copy"]] <- NULL
   }
   unsupported_args <- names(Filter(Negate(is.null), dots))
-  rlang_action <- getOption("tidypolars_unknown_args", "warn")
+  rlang_action <- getOption("dpolars_unknown_args", "warn")
 
   if (length(unsupported_args) == 0) {
     return(invisible())
   }
 
-  msg <- "{qty(unsupported_args)} Argument{?s} {.code {unsupported_args}} {?is/are} not supported by {.pkg tidypolars}."
+  msg <- "{qty(unsupported_args)} Argument{?s} {.code {unsupported_args}} {?is/are} not supported by {.pkg dpolars}."
 
   if (rlang_action == "warn") {
     cli_warn(msg, call = caller_env())
@@ -142,7 +142,7 @@ check_unsupported_arg <- function(...) {
     cli_abort(
       c(
         msg,
-        "i" = "Use {.code options(tidypolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
+        "i" = "Use {.code options(dpolars_unknown_args = \"warn\")} to warn when this happens instead of throwing an error."
       ),
       call = caller_env()
     )
@@ -155,7 +155,7 @@ disallow_named_expressions <- function(...) {
       call_name() |>
       gsub("\\.polars_(data|lazy)_frame", "", x = _)
     cli_abort(
-      "{.pkg tidypolars} doesn't support named expressions in {.fn {fn_name}}.",
+      "{.pkg dpolars} doesn't support named expressions in {.fn {fn_name}}.",
       call = caller_env()
     )
   }

@@ -321,13 +321,13 @@ pl_recode_values_dplyr <- function(
   }
   if (!missing(unmatched)) {
     cli_abort(
-      "Argument {.code unmatched} is not supported by {.pkg tidypolars}.",
+      "Argument {.code unmatched} is not supported by {.pkg dpolars}.",
       call = env
     )
   }
   if (!missing(ptype)) {
     cli_abort(
-      "Argument {.code ptype} is not supported by {.pkg tidypolars}.",
+      "Argument {.code ptype} is not supported by {.pkg dpolars}.",
       call = env
     )
   }
@@ -473,13 +473,13 @@ pl_when_all_dplyr <- function(..., na_rm, size) {
   dots <- clean_dots(...)
   if (!missing(na_rm)) {
     cli_abort(
-      "Argument {.code na_rm} is not supported by {.pkg tidypolars}.",
+      "Argument {.code na_rm} is not supported by {.pkg dpolars}.",
       call = env
     )
   }
   if (!missing(size)) {
     cli_abort(
-      "Argument {.code size} is not supported by {.pkg tidypolars}.",
+      "Argument {.code size} is not supported by {.pkg dpolars}.",
       call = env
     )
   }
@@ -491,13 +491,13 @@ pl_when_any_dplyr <- function(..., na_rm, size) {
   dots <- clean_dots(...)
   if (!missing(na_rm)) {
     cli_abort(
-      "Argument {.code na_rm} is not supported by {.pkg tidypolars}.",
+      "Argument {.code na_rm} is not supported by {.pkg dpolars}.",
       call = env
     )
   }
   if (!missing(size)) {
     cli_abort(
-      "Argument {.code size} is not supported by {.pkg tidypolars}.",
+      "Argument {.code size} is not supported by {.pkg dpolars}.",
       call = env
     )
   }

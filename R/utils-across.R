@@ -31,7 +31,7 @@ unpack_across <- function(.data, expr, env, caller, new_vars) {
       # Note that the function is in the global env but can only be obtained
       # with the correct name (i.e ls(global_env()) doesn't show it).
       nm <- paste0(
-        ".__tidypolars__across_fn_",
+        ".__dpolars__across_fn_",
         paste(sample(letters, 10), collapse = "")
       )
       env_bind(.env = global_env(), !!nm := x)
@@ -79,7 +79,7 @@ build_separate_calls <- function(.cols, .fns, .names, .data) {
         }
       }
 
-      # if anonymous function, we return the name starting with ".__tidypolars__"
+      # if anonymous function, we return the name starting with ".__dpolars__"
       # so that we can get the function back in translate()
       if (is.character(.fns[[j]])) {
         list_calls[[nm]] <- paste0(.fns[[j]], "---", .cols[i])
@@ -126,7 +126,7 @@ check_fns_is_list <- function(fns, caller) {
   }
   cli_abort(
     c(
-      "When using {.fn across} in tidypolars, {.code .fns} doesn't accept an external list of functions or formulas.",
+      "When using {.fn across} in dpolars, {.code .fns} doesn't accept an external list of functions or formulas.",
       "i" = "Instead of {.code across(.fns = <external_list>)}, do {.code across(.fns = list(fun1 = ..., fun2 = ...))}."
     ),
     call = caller

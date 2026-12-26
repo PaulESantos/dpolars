@@ -52,7 +52,7 @@ select.polars_data_frame <- function(.data, ...) {
     }
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname select.polars_data_frame

@@ -116,7 +116,7 @@ rows_append.polars_data_frame <- function(x, y, ..., copy = FALSE, in_place = FA
   }
 
   out <- with_polars_errors(pl$concat(x, y, how = "diagonal_relaxed"))
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rows_polars
@@ -162,7 +162,7 @@ rows_insert.polars_data_frame <- function(
   }
 
   out <- with_polars_errors(pl$concat(x, to_add, how = "diagonal_relaxed"))
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rows_polars
@@ -207,7 +207,7 @@ rows_delete.polars_data_frame <- function(
   out <- with_polars_errors(
     x$join(y$select(!!!info$by), on = info$by, how = "anti", nulls_equal = TRUE)
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rows_polars
@@ -252,7 +252,7 @@ rows_update_patch_impl <- function(
 
   update_cols <- setdiff(info$cols_y, info$by)
   if (length(update_cols) == 0L) {
-    return(add_tidypolars_class(x))
+    return(add_dpolars_class(x))
   }
 
   suffix <- "__dpolars_rhs__"
@@ -285,7 +285,7 @@ rows_update_patch_impl <- function(
   out <- with_polars_errors(
     joined$with_columns(!!!exprs)$select(!!!info$cols_x)
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rows_polars
@@ -359,7 +359,7 @@ rows_upsert.polars_data_frame <- function(
   )
   to_insert <- y$join(x, on = info$by, how = "anti", nulls_equal = TRUE)
   out <- with_polars_errors(pl$concat(updated, to_insert, how = "diagonal_relaxed"))
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname rows_polars

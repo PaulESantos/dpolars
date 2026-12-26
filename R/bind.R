@@ -176,5 +176,5 @@ concat_ <- function(..., how, .id = NULL, .name_repair = NULL) {
     # default
     pl$concat(!!!dots, how = how)
   )
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }

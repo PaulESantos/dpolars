@@ -43,7 +43,7 @@ is not maintained, use \code{group_by()} if you want more control over it.}
 
 For now, \code{"rowwise"} is not supported. Note that \code{dplyr} uses \code{.groups = NULL} by default, whose behavior depends on the number of rows by group in
 the output. However, returning several rows by group in \code{summarize()} is
-deprecated (one should use \code{reframe()} instead), which is why \code{.groups = NULL} is not supported by \code{tidypolars}.}
+deprecated (one should use \code{reframe()} instead), which is why \code{.groups = NULL} is not supported by \code{dpolars}.}
 }
 \description{
 \code{summarize()} returns one row for each combination of grouping variables

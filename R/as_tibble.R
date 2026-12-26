@@ -1,5 +1,5 @@
 #' @export
-as_tibble.tidypolars <- function(x, ...) {
+as_tibble.dpolars <- function(x, ...) {
   # Don't need get_grps() since we don't have to handle a ".by" argument here,
   # and this is faster.
   grps <- attributes(x)$pl_grps

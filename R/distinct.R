@@ -58,7 +58,7 @@ distinct.polars_data_frame <- function(
   if (length(grps) > 0) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname distinct.polars_data_frame
@@ -83,5 +83,5 @@ duplicated_rows <- function(.data, ...) {
   if (length(grps) > 0) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }

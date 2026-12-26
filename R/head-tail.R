@@ -16,7 +16,7 @@ head.polars_data_frame <- function(x, n = 6L, ...) {
   if (!is.null(grps)) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @export
@@ -37,7 +37,7 @@ tail.polars_data_frame <- function(x, n = 6L, ...) {
   if (!is.null(grps)) {
     out <- group_by(out, all_of(grps), maintain_order = mo)
   }
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @export

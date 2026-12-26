@@ -1,16 +1,16 @@
-#' Show the polars code equivalent to the tidypolars pipeline
+#' Show the polars code equivalent to the dpolars pipeline
 #'
 #' @description
-#' `show_query()` prints the pure `polars` code that `tidypolars` runs in the
+#' `show_query()` prints the pure `polars` code that `dpolars` runs in the
 #' background. This code can be copy-pasted and run with `polars` only (the
 #' input data must be assigned to the name displayed in the first line of the
 #' query).
 #'
 #' Recording the query is **disabled** by default, meaning that `show_query()` will
 #' error with an informative message. It can be enabled with
-#' `options(tidypolars_record_query = TRUE)` (see [tidypolars_options]).
+#' `options(dpolars_record_query = TRUE)` (see [dpolars_options]).
 #'
-#' @param x A Polars Data/LazyFrame that went through `tidypolars` functions.
+#' @param x A Polars Data/LazyFrame that went through `dpolars` functions.
 #' @inheritParams rlang::check_dots_empty0
 #'
 #' @details
@@ -38,7 +38,7 @@
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE) & require("withr", quietly = TRUE)
 #' withr::with_options(
-#'   list(tidypolars_record_query = TRUE),
+#'   list(dpolars_record_query = TRUE),
 #'   mtcars |>
 #'     as_polars_lf() |>
 #'     filter(cyl == 4) |>
@@ -56,16 +56,16 @@ show_query.polars_data_frame <- function(x, ...) {
     if (query_recording_enabled()) {
       cli_abort(
         c(
-          "No {.pkg polars} query was recorded for this object because it didn't go through {.pkg tidypolars} functions.",
-          "i" = "Recording only starts when a {.pkg tidypolars} function is applied to the data."
+          "No {.pkg polars} query was recorded for this object because it didn't go through {.pkg dpolars} functions.",
+          "i" = "Recording only starts when a {.pkg dpolars} function is applied to the data."
         )
       )
     }
     cli_abort(
       c(
-        "No {.pkg polars} query was recorded for this object because the option {.code tidypolars_record_query} is {.code FALSE}.",
-        "i" = "Run {.code options(tidypolars_record_query = TRUE)} and re-run your query to show the equivalent {.pkg polars} code.",
-        "i" = "More info with {.code ?tidypolars_options}."
+        "No {.pkg polars} query was recorded for this object because the option {.code dpolars_record_query} is {.code FALSE}.",
+        "i" = "Run {.code options(dpolars_record_query = TRUE)} and re-run your query to show the equivalent {.pkg polars} code.",
+        "i" = "More info with {.code ?dpolars_options}."
       )
     )
   }
@@ -82,15 +82,15 @@ show_query.polars_lazy_frame <- show_query.polars_data_frame
 #
 # All polars objects (`pl` itself, Data/LazyFrames, expressions, and
 # sub-namespaces like `<expr>$str`) are environments whose methods are
-# accessed with `$`. We prepend the class "tp_recorded" to those objects,
-# which allows `$.tp_recorded` to intercept every method call: it runs the
+# accessed with `$`. We prepend the class "dp_recorded" to those objects,
+# which allows `$.dp_recorded` to intercept every method call: it runs the
 # real method and stores the R code of the call in the "tp_query" attribute
 # of the output. Untagged objects and disabled recording go through the
 # regular polars `$` untouched.
 # ------------------------------------------------------------------------
 
 query_recording_enabled <- function() {
-  isTRUE(getOption("tidypolars_record_query", FALSE))
+  isTRUE(getOption("dpolars_record_query", FALSE))
 }
 
 tp_query_text <- function(x) {
@@ -112,8 +112,8 @@ clone_env_with_attrs <- function(x) {
 # semantics and modifying their attributes is always safe.
 tag_polars <- function(x, text) {
   if (inherits(x, c("polars_object", "S7_object"))) {
-    if (!inherits(x, "tp_recorded")) {
-      class(x) <- c("tp_recorded", class(x))
+    if (!inherits(x, "dp_recorded")) {
+      class(x) <- c("dp_recorded", class(x))
     }
     attr(x, "tp_query") <- text
   }
@@ -127,7 +127,7 @@ tag_frame <- function(x, expr = NULL) {
   if (
     !query_recording_enabled() ||
       !inherits(x, "polars_object") ||
-      inherits(x, "tp_recorded")
+      inherits(x, "dp_recorded")
   ) {
     return(x)
   }
@@ -145,7 +145,7 @@ tp_recorder <- new.env(parent = emptyenv())
 tp_recorder$skip_next <- FALSE
 
 #' @export
-`$.tp_recorded` <- function(x, name) {
+`$.dp_recorded` <- function(x, name) {
   if (tp_recorder$skip_next) {
     tp_recorder$skip_next <- FALSE
     return(NextMethod())
@@ -157,8 +157,8 @@ tp_recorder$skip_next <- FALSE
   # `print()`, ...) both reach this method from the polars namespace. Recording
   # them would add spurious steps and alter the calls shown in polars error
   # messages. User-facing passthrough verbs polars implements as S3 methods
-  # (`head()`/`tail()`) are handled by tidypolars' own methods further down, so
-  # they reach this method from the tidypolars namespace instead. The check is
+  # (`head()`/`tail()`) are handled by dpolars' own methods further down, so
+  # they reach this method from the dpolars namespace instead. The check is
   # restricted to frames because expression methods like `$eq()` are
   # legitimately called from the polars namespace via group generics (e.g.
   # `Ops.polars_expr` for `==`).
@@ -178,10 +178,10 @@ tp_recorder$skip_next <- FALSE
 # `pl` defined here shadows the one imported from polars everywhere in the
 # package, so that expressions built internally (e.g. in funs-*.R) record
 # their own code.
-pl <- structure(new.env(parent = emptyenv()), class = "tidypolars_pl")
+pl <- structure(new.env(parent = emptyenv()), class = "dpolars_pl")
 
 #' @export
-`$.tidypolars_pl` <- function(x, name) {
+`$.dpolars_pl` <- function(x, name) {
   # `[[` is used instead of `$` because it skips the `$.polars_object` dispatch.
   # We fall back to the eval_bare() to get the proper polars error message if `name`
   # isn't present in pl.
@@ -248,7 +248,7 @@ wrap_polars_member <- function(holder, member, parent_text, name) {
           member(...)
         }
         if (inherits(out, c("polars_object", "S7_object"))) {
-          if (inherits(out, "tp_recorded") && is.environment(out)) {
+          if (inherits(out, "dp_recorded") && is.environment(out)) {
             # The method returned one of its (already tagged) inputs:
             # tagging it directly would corrupt the query of the input.
             out <- clone_env_with_attrs(out)
@@ -301,7 +301,7 @@ record_udf_query <- function(out, fn_name, args) {
   }
   # `out` may be one of the (already tagged) inputs: cloning avoids corrupting
   # the input's own query.
-  if (inherits(out, "tp_recorded") && is.environment(out)) {
+  if (inherits(out, "dp_recorded") && is.environment(out)) {
     out <- clone_env_with_attrs(out)
   }
   tag_polars(out, text)
@@ -310,7 +310,7 @@ record_udf_query <- function(out, fn_name, args) {
 # Refer to a constant by the code it was written as (the name of a caller
 # environment object, or the call that produced it, e.g. `runif(200)`).
 record_source_literal <- function(out, expr, value) {
-  if (!query_recording_enabled() || !inherits(out, "tp_recorded")) {
+  if (!query_recording_enabled() || !inherits(out, "dp_recorded")) {
     return(out)
   }
   # A leading "`<" marks a placeholder produced by deparse_query_arg() for
@@ -327,9 +327,9 @@ record_source_literal <- function(out, expr, value) {
 }
 
 # Argument names that aren't syntactic must be backquoted, otherwise the
-# printed code doesn't parse: tidypolars builds columns whose name is a number
+# printed code doesn't parse: dpolars builds columns whose name is a number
 # (`$rename(4.0 = "4")` in pivot_wider()) or starts with an underscore
-# (`$group_by(__tidypolars_grp__ = ...)` in count()).
+# (`$group_by(__dpolars_grp__ = ...)` in count()).
 quote_arg_names <- function(nms) {
   to_quote <- nzchar(nms) & nms != make.names(nms)
   nms[to_quote] <- paste0(
@@ -389,10 +389,10 @@ deparse_query_dots <- function(...) {
 }
 
 deparse_query_arg <- function(x) {
-  if (inherits(x, "tp_recorded")) {
+  if (inherits(x, "dp_recorded")) {
     tp_query_text(x) %||% "`<polars object>`"
   } else if (inherits(x, "polars_object")) {
-    # Object created with polars directly, outside of tidypolars: we cannot
+    # Object created with polars directly, outside of dpolars: we cannot
     # recover its R code.
     "`<polars object>`"
   } else if (is.environment(x)) {
@@ -428,7 +428,7 @@ deparse_query_arg <- function(x) {
       dep <- paste0("`<", class(x)[1], " value too long to display>`")
     } else if (is.object(x) && !is_parseable(dep)) {
       # Objects whose deparse isn't valid R code, e.g. S7 objects created
-      # outside of tidypolars deparse to "<object>".
+      # outside of dpolars deparse to "<object>".
       dep <- paste0("`<", class(x)[1], ">`")
     }
     dep

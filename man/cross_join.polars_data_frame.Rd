@@ -28,7 +28,7 @@ with \code{nrow(x) * nrow(y)} rows.
 Arguments that are supported by the original implementation in the tidyverse
 but are not listed above will throw a warning by default if they are
 specified. To change this behavior to error instead, use
-\code{options(tidypolars_unknown_args = "error")}.
+\code{options(dpolars_unknown_args = "error")}.
 }
 
 \examples{

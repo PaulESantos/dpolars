@@ -81,7 +81,7 @@ unions (default is \code{TRUE}).}
 \item{engine}{The engine name to use for processing the query. One of the
 followings:
 \itemize{
-\item \code{"auto"} (default): Select the engine automatically. As of \code{tidypolars} 0.20.0,
+\item \code{"auto"} (default): Select the engine automatically. As of \code{dpolars} 0.20.0,
 the \code{"streaming"} engine will be used by default.
 \item \code{"in-memory"}: Use the in-memory engine.
 \item \code{"streaming"}: Use the streaming engine, usually faster and can handle

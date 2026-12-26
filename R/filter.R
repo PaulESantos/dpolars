@@ -132,7 +132,7 @@ filter.polars_data_frame <- function(.data, ..., .by = NULL) {
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname filter.polars_data_frame
@@ -174,7 +174,7 @@ filter_out.polars_data_frame <- function(.data, ..., .by = NULL) {
     out
   }
 
-  add_tidypolars_class(out)
+  add_dpolars_class(out)
 }
 
 #' @rdname filter.polars_data_frame

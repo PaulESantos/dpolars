@@ -39,7 +39,7 @@ rowwise.polars_data_frame <- function(data, ...) {
     attr(data2, "pl_grps") <- vars
   }
   attr(data2, "grp_type") <- "rowwise"
-  add_tidypolars_class(data2)
+  add_dpolars_class(data2)
 }
 
 #' @rdname rowwise.polars_data_frame
