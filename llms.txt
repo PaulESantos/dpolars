@@ -104,7 +104,7 @@ implemented):
 [`as_dpolars_lf()`](https://paulesantos.github.io/dpolars/reference/as_dpolars_df.md)),
 so you can load [`library(dplyr)`](https://dplyr.tidyverse.org),
 [`library(polars)`](https://pola-rs.github.io/r-polars/),
-[`library(tidypolars)`](https://tidypolars.etiennebacher.com), and
+[`library(tidypolars)`](https://rdrr.io/r/base/library.html), and
 [`library(dpolars)`](https://github.com/PaulESantos/dpolars) in **any
 order with zero conflicts**.
 

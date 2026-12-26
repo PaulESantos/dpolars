@@ -11,8 +11,7 @@ package in some cases).
 
 Note that the name of the package that originally provided the function
 must be appended to the function name. For instance, if you want to use
-[`stringr::str_extract()`](https://stringr.tidyverse.org/reference/str_extract.html)
-without loading `stringr`, you can do so with
+`stringr::str_extract()` without loading `stringr`, you can do so with
 `.dp$str_extract_stringr()`. This is because multiple packages may have
 a function named `str_extract()`, so we need to inform `dpolars` of
 which translation we want exactly.

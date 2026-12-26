@@ -1,15 +1,16 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://paulesantos.github.io/dpolars/404.html</loc></url>
+<url><loc>https://paulesantos.github.io/dpolars/CODE_OF_CONDUCT.html</loc></url>
+<url><loc>https://paulesantos.github.io/dpolars/CONTRIBUTING.html</loc></url>
+<url><loc>https://paulesantos.github.io/dpolars/LICENSE-text.html</loc></url>
+<url><loc>https://paulesantos.github.io/dpolars/LICENSE.html</loc></url>
+<url><loc>https://paulesantos.github.io/dpolars/SUPPORT.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/articles/dplyr-and-dpolars-together.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/articles/dplyr-equivalences.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/articles/index.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/articles/new-verbs-and-sets.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/authors.html</loc></url>
-<url><loc>https://paulesantos.github.io/dpolars/CODE_OF_CONDUCT.html</loc></url>
-<url><loc>https://paulesantos.github.io/dpolars/CONTRIBUTING.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/index.html</loc></url>
-<url><loc>https://paulesantos.github.io/dpolars/LICENSE-text.html</loc></url>
-<url><loc>https://paulesantos.github.io/dpolars/LICENSE.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/news/index.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/reference/arrange.dpolars_df.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/reference/as_dpolars_df.html</loc></url>
@@ -48,6 +49,5 @@
 <url><loc>https://paulesantos.github.io/dpolars/reference/summarize.dpolars_df.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/reference/summary.dpolars_df.html</loc></url>
 <url><loc>https://paulesantos.github.io/dpolars/reference/transmute.dpolars_df.html</loc></url>
-<url><loc>https://paulesantos.github.io/dpolars/SUPPORT.html</loc></url>
 </urlset>
 

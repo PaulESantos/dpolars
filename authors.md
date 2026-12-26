@@ -5,21 +5,21 @@
 - **Paul Efren Santos**. Author, maintainer.
 
 - **[Etienne Bacher](https://www.etiennebacher.com)**. Author, copyright
-  holder.\
+  holder.  
   Original author of tidypolars (MIT license)
 
 - **Anatoly Tsyplenkov**. Contributor.
-  [](https://orcid.org/0000-0003-4144-8402)\
+  [](https://orcid.org/0000-0003-4144-8402)  
   tidypolars contributor
 
 - **Yousa Mirage**. Contributor.
-  [](https://orcid.org/0009-0004-5329-1881)\
+  [](https://orcid.org/0009-0004-5329-1881)  
   Yousa-Mirage,tidypolars contributor
 
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/PaulESantos/dpolars/blob/HEAD/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/PaulESantos/dpolars/blob/main/DESCRIPTION)
 
 Santos P, Bacher E (2026). *dpolars: dplyr Interface for Polars
 DataFrames and LazyFrames*. R package version 0.1.0,
