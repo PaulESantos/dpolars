@@ -48,7 +48,7 @@
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_iris <- polars::as_polars_df(iris)
+#' pl_iris <- as_dpolars_df(iris)
 #'
 #' # classic operation
 #' mutate(pl_iris, x = Sepal.Width + Sepal.Length)
@@ -103,7 +103,7 @@
 #' # Embracing an external variable works
 #' some_value <- 1
 #' mutate(pl_iris, x = {{ some_value }})
-mutate.polars_data_frame <- function(
+mutate.dpolars_df <- function(
   .data,
   ...,
   .by = NULL,
@@ -253,9 +253,9 @@ mutate.polars_data_frame <- function(
   }
 
   out <- if (is_grouped && missing(.by)) {
-    group_by(.data, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(.data), all_of(grps), maintain_order = mo)
   } else if (isTRUE(is_rowwise)) {
-    rowwise(.data)
+    rowwise(add_dpolars_class(.data))
   } else {
     .data
   }
@@ -263,18 +263,18 @@ mutate.polars_data_frame <- function(
   add_dpolars_class(out)
 }
 
-#' @rdname mutate.polars_data_frame
+#' @rdname mutate.dpolars_df
 #' @export
-mutate.polars_lazy_frame <- mutate.polars_data_frame
+mutate.dpolars_lf <- mutate.dpolars_df
 
 #' Create, modify, and delete columns, keeping only new ones
 #'
 #' `transmute()` adds new variables and drops existing ones (keeping grouping
 #' variables). This is a thin wrapper around [mutate()] with `.keep = "none"`.
 #'
-#' @inheritParams mutate.polars_data_frame
+#' @inheritParams mutate.dpolars_df
 #' @export
-transmute.polars_data_frame <- function(.data, ...) {
+transmute.dpolars_df <- function(.data, ...) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- attributes(.data)$pl_grps
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -298,12 +298,12 @@ transmute.polars_data_frame <- function(.data, ...) {
   }
 
   if (is_grouped) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
 
   add_dpolars_class(out)
 }
 
-#' @rdname transmute.polars_data_frame
+#' @rdname transmute.dpolars_df
 #' @export
-transmute.polars_lazy_frame <- transmute.polars_data_frame
+transmute.dpolars_lf <- transmute.dpolars_df

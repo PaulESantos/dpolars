@@ -11,7 +11,7 @@
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' dat <- as_polars_df(mtcars)
+#' dat <- as_dpolars_df(mtcars)
 #'
 #' dat |>
 #'   relocate(hp, vs, .before = cyl)
@@ -32,7 +32,7 @@
 #' dat |>
 #'   relocate(hp, vs, .after = last_col())
 
-relocate.polars_data_frame <- function(
+relocate.dpolars_df <- function(
   .data,
   ...,
   .before = NULL,
@@ -112,11 +112,11 @@ relocate.polars_data_frame <- function(
     out <- out$rename(!!!new_names)
   }
   if (length(grps) > 0) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
-#' @rdname relocate.polars_data_frame
+#' @rdname relocate.dpolars_df
 #' @export
-relocate.polars_lazy_frame <- relocate.polars_data_frame
+relocate.dpolars_lf <- relocate.dpolars_df

@@ -11,7 +11,7 @@
 #'   operation.
 #'
 #' @export
-reframe.polars_data_frame <- function(.data, ..., .by = NULL) {
+reframe.dpolars_df <- function(.data, ..., .by = NULL) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- get_grps(.data, rlang::enquo(.by), env = rlang::current_env())
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -73,10 +73,10 @@ reframe.polars_data_frame <- function(.data, ..., .by = NULL) {
   }
 
   # reframe() always returns an ungrouped frame
-  out <- ungroup(out)
+  out <- ungroup(add_dpolars_class(out))
   add_dpolars_class(out)
 }
 
-#' @rdname reframe.polars_data_frame
+#' @rdname reframe.dpolars_df
 #' @export
-reframe.polars_lazy_frame <- reframe.polars_data_frame
+reframe.dpolars_lf <- reframe.dpolars_df

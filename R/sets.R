@@ -41,7 +41,7 @@ check_setop_inputs <- function(x, y, env = caller_env()) {
 
 #' @rdname setops_polars
 #' @export
-union_all.polars_data_frame <- function(x, y, ...) {
+union_all.dpolars_df <- function(x, y, ...) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -53,11 +53,11 @@ union_all.polars_data_frame <- function(x, y, ...) {
 
 #' @rdname setops_polars
 #' @export
-union_all.polars_lazy_frame <- union_all.polars_data_frame
+union_all.dpolars_lf <- union_all.dpolars_df
 
 #' @rdname setops_polars
 #' @export
-union.polars_data_frame <- function(x, y, ...) {
+union.dpolars_df <- function(x, y, ...) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -73,11 +73,11 @@ union.polars_data_frame <- function(x, y, ...) {
 
 #' @rdname setops_polars
 #' @export
-union.polars_lazy_frame <- union.polars_data_frame
+union.dpolars_lf <- union.dpolars_df
 
 #' @rdname setops_polars
 #' @export
-intersect.polars_data_frame <- function(x, y, ...) {
+intersect.dpolars_df <- function(x, y, ...) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -93,11 +93,11 @@ intersect.polars_data_frame <- function(x, y, ...) {
 
 #' @rdname setops_polars
 #' @export
-intersect.polars_lazy_frame <- intersect.polars_data_frame
+intersect.dpolars_lf <- intersect.dpolars_df
 
 #' @rdname setops_polars
 #' @export
-setdiff.polars_data_frame <- function(x, y, ...) {
+setdiff.dpolars_df <- function(x, y, ...) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -113,11 +113,11 @@ setdiff.polars_data_frame <- function(x, y, ...) {
 
 #' @rdname setops_polars
 #' @export
-setdiff.polars_lazy_frame <- setdiff.polars_data_frame
+setdiff.dpolars_lf <- setdiff.dpolars_df
 
 #' @rdname setops_polars
 #' @export
-symdiff.polars_data_frame <- function(x, y, ...) {
+symdiff.dpolars_df <- function(x, y, ...) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -135,13 +135,13 @@ symdiff.polars_data_frame <- function(x, y, ...) {
 
 #' @rdname setops_polars
 #' @export
-symdiff.polars_lazy_frame <- symdiff.polars_data_frame
+symdiff.dpolars_lf <- symdiff.dpolars_df
 
 #' @param ignore_col_order Should the column order be ignored? Defaults to `TRUE`.
 #' @param ignore_row_order Should the row order be ignored? Defaults to `TRUE`.
 #' @rdname setops_polars
 #' @export
-setequal.polars_data_frame <- function(
+setequal.dpolars_df <- function(
   x,
   y,
   ignore_col_order = TRUE,
@@ -181,7 +181,7 @@ setequal.polars_data_frame <- function(
 
 #' @rdname setops_polars
 #' @export
-setequal.polars_lazy_frame <- function(
+setequal.dpolars_lf <- function(
   x,
   y,
   ignore_col_order = TRUE,

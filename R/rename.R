@@ -12,7 +12,7 @@
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_test <- polars::as_polars_df(mtcars)
+#' pl_test <- as_dpolars_df(mtcars)
 #'
 #' rename(pl_test, miles_per_gallon = mpg, horsepower = "hp")
 #'
@@ -20,12 +20,12 @@
 #'
 #' rename_with(pl_test, toupper, .cols = contains("p"))
 #'
-#' pl_test_2 <- polars::as_polars_df(iris)
+#' pl_test_2 <- as_dpolars_df(iris)
 #'
 #' rename_with(pl_test_2, function(x) tolower(gsub(".", "_", x, fixed = TRUE)))
 #'
 #' rename_with(pl_test_2, \(x) tolower(gsub(".", "_", x, fixed = TRUE)))
-rename.polars_data_frame <- function(.data, ...) {
+rename.dpolars_df <- function(.data, ...) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- attributes(.data)$pl_grps
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -42,19 +42,19 @@ rename.polars_data_frame <- function(.data, ...) {
   )
   out <- with_polars_errors(.data$rename(!!!new_names))
   if (length(grps) > 0) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
-#' @rdname rename.polars_data_frame
+#' @rdname rename.dpolars_df
 #' @export
-rename.polars_lazy_frame <- rename.polars_data_frame
+rename.dpolars_lf <- rename.dpolars_df
 
-#' @rdname rename.polars_data_frame
+#' @rdname rename.dpolars_df
 #' @export
 
-rename_with.polars_data_frame <- function(
+rename_with.dpolars_df <- function(
   .data,
   .fn,
   .cols = tidyselect::everything(),
@@ -76,11 +76,11 @@ rename_with.polars_data_frame <- function(
   )
   out <- with_polars_errors(.data$rename(!!!mapping))
   if (length(grps) > 0) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
-#' @rdname rename.polars_data_frame
+#' @rdname rename.dpolars_df
 #' @export
-rename_with.polars_lazy_frame <- rename_with.polars_data_frame
+rename_with.dpolars_lf <- rename_with.dpolars_df

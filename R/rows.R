@@ -92,7 +92,7 @@ check_rows_unique_keys <- function(y, by, env = caller_env()) {
 
 #' @rdname rows_polars
 #' @export
-rows_append.polars_data_frame <- function(x, y, ..., copy = FALSE, in_place = FALSE) {
+rows_append.dpolars_df <- function(x, y, ..., copy = FALSE, in_place = FALSE) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   rlang::check_dots_empty0(...)
@@ -121,11 +121,11 @@ rows_append.polars_data_frame <- function(x, y, ..., copy = FALSE, in_place = FA
 
 #' @rdname rows_polars
 #' @export
-rows_append.polars_lazy_frame <- rows_append.polars_data_frame
+rows_append.dpolars_lf <- rows_append.dpolars_df
 
 #' @rdname rows_polars
 #' @export
-rows_insert.polars_data_frame <- function(
+rows_insert.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -167,11 +167,11 @@ rows_insert.polars_data_frame <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_insert.polars_lazy_frame <- rows_insert.polars_data_frame
+rows_insert.dpolars_lf <- rows_insert.dpolars_df
 
 #' @rdname rows_polars
 #' @export
-rows_delete.polars_data_frame <- function(
+rows_delete.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -212,7 +212,7 @@ rows_delete.polars_data_frame <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_delete.polars_lazy_frame <- rows_delete.polars_data_frame
+rows_delete.dpolars_lf <- rows_delete.dpolars_df
 
 rows_update_patch_impl <- function(
   x,
@@ -290,7 +290,7 @@ rows_update_patch_impl <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_update.polars_data_frame <- function(
+rows_update.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -309,11 +309,11 @@ rows_update.polars_data_frame <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_update.polars_lazy_frame <- rows_update.polars_data_frame
+rows_update.dpolars_lf <- rows_update.dpolars_df
 
 #' @rdname rows_polars
 #' @export
-rows_patch.polars_data_frame <- function(
+rows_patch.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -332,11 +332,11 @@ rows_patch.polars_data_frame <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_patch.polars_lazy_frame <- rows_patch.polars_data_frame
+rows_patch.dpolars_lf <- rows_patch.dpolars_df
 
 #' @rdname rows_polars
 #' @export
-rows_upsert.polars_data_frame <- function(
+rows_upsert.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -364,4 +364,4 @@ rows_upsert.polars_data_frame <- function(
 
 #' @rdname rows_polars
 #' @export
-rows_upsert.polars_lazy_frame <- rows_upsert.polars_data_frame
+rows_upsert.dpolars_lf <- rows_upsert.dpolars_df

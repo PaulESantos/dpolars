@@ -18,7 +18,7 @@
 #' of the variables in the data. If multiple expressions are included, they
 #' will be combined with the & operator. Only rows for which all conditions
 #' evaluate to `TRUE` are kept (for `filter()`) or dropped (for `filter_out()`).
-#' @inheritParams mutate.polars_data_frame
+#' @inheritParams mutate.dpolars_df
 #'
 #' @section Missing values:
 #'
@@ -26,7 +26,7 @@
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' starwars <- as_polars_df(dplyr::starwars)
+#' starwars <- as_dpolars_df(dplyr::starwars)
 #'
 #' # Filtering for one criterion
 #' filter(starwars, species == "Human")
@@ -81,7 +81,7 @@
 #'     .data[[vars[[1]]]] > cond[[1]],
 #'     .data[[vars[[2]]]] > cond[[2]]
 #'   )
-filter.polars_data_frame <- function(.data, ..., .by = NULL) {
+filter.dpolars_df <- function(.data, ..., .by = NULL) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- get_grps(.data, rlang::enquo(.by), env = rlang::current_env())
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -127,7 +127,7 @@ filter.polars_data_frame <- function(.data, ..., .by = NULL) {
 
   out <- with_polars_errors(.data$filter(polars_exprs))
   out <- if (is_grouped && missing(.by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -135,13 +135,13 @@ filter.polars_data_frame <- function(.data, ..., .by = NULL) {
   add_dpolars_class(out)
 }
 
-#' @rdname filter.polars_data_frame
+#' @rdname filter.dpolars_df
 #' @export
-filter.polars_lazy_frame <- filter.polars_data_frame
+filter.dpolars_lf <- filter.dpolars_df
 
-#' @rdname filter.polars_data_frame
+#' @rdname filter.dpolars_df
 #' @export
-filter_out.polars_data_frame <- function(.data, ..., .by = NULL) {
+filter_out.dpolars_df <- function(.data, ..., .by = NULL) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- get_grps(.data, rlang::enquo(.by), env = rlang::current_env())
   mo <- attributes(.data)$maintain_grp_order
@@ -169,7 +169,7 @@ filter_out.polars_data_frame <- function(.data, ..., .by = NULL) {
 
   out <- with_polars_errors(.data$remove(polars_exprs))
   out <- if (is_grouped && missing(.by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -177,6 +177,6 @@ filter_out.polars_data_frame <- function(.data, ..., .by = NULL) {
   add_dpolars_class(out)
 }
 
-#' @rdname filter.polars_data_frame
+#' @rdname filter.dpolars_df
 #' @export
-filter_out.polars_lazy_frame <- filter_out.polars_data_frame
+filter_out.dpolars_lf <- filter_out.dpolars_df

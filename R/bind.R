@@ -20,18 +20,18 @@
 #'   z = c("c", "d")
 #' )$with_columns(pl$col("y")$cast(pl$Int16))
 #'
-#' bind_rows_polars(p1, p2)
+#' bind_rows_dpolars(p1, p2)
 #'
 #' # this is equivalent
-#' bind_rows_polars(list(p1, p2))
+#' bind_rows_dpolars(list(p1, p2))
 #'
 #' # create an id column
-#' bind_rows_polars(p1, p2, .id = "id")
+#' bind_rows_dpolars(p1, p2, .id = "id")
 #'
 #' # create an id column with named elements
-#' bind_rows_polars(p1 = p1, p2 = p2, .id = "id")
+#' bind_rows_dpolars(p1 = p1, p2 = p2, .id = "id")
 
-bind_rows_polars <- function(..., .id = NULL) {
+bind_rows_dpolars <- function(..., .id = NULL) {
   concat_(..., how = "diagonal_relaxed", .id = .id)
 }
 
@@ -55,12 +55,12 @@ bind_rows_polars <- function(..., .id = NULL) {
 #'   w = sample(1:100, 20)
 #' )
 #'
-#' bind_cols_polars(p1, p2)
-#' bind_cols_polars(list(p1, p2))
+#' bind_cols_dpolars(p1, p2)
+#' bind_cols_dpolars(list(p1, p2))
 
 # bind_* functions are not generics: https://github.com/tidyverse/dplyr/issues/6905
 
-bind_cols_polars <- function(
+bind_cols_dpolars <- function(
   ...,
   .name_repair = "unique"
 ) {

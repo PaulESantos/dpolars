@@ -28,8 +28,8 @@ df <- tibble::tibble(
   y = c(1, 5, 3, 2, 4)
 )
 
-pl_df <- as_polars_df(df)
-pl_lf <- as_polars_lf(df)
+pl_df <- as_dpolars_df(df)
+pl_lf <- as_dpolars_lf(df)
 ```
 
 ## Fase 1: `transmute`, `add_tally`, `if_any`, `if_all`, `slice*`
@@ -127,8 +127,8 @@ pl_df |> rowwise() |> mutate(s = sum(c_across(x:y))) |> ungroup()
 df1 <- tibble::tibble(x = c(1, 2, 2, NA), y = c("a", "b", "b", "z"))
 df2 <- tibble::tibble(y = c("b", "c", "z"), x = c(2, 3, NA))
 
-pl1 <- as_polars_df(df1)
-pl2 <- as_polars_df(df2)
+pl1 <- as_dpolars_df(df1)
+pl2 <- as_dpolars_df(df2)
 
 # dplyr vs dpolars
 union_all(pl1, pl2)

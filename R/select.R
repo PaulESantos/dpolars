@@ -7,7 +7,7 @@
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
 #'
-#' pl_iris <- polars::as_polars_df(iris)
+#' pl_iris <- as_dpolars_df(iris)
 #'
 #' select(pl_iris, c("Sepal.Length", "Sepal.Width"))
 #' select(pl_iris, Sepal.Length, Sepal.Width)
@@ -17,7 +17,7 @@
 #'
 #' # Renaming while selecting is also possible
 #' select(pl_iris, foo1 = Sepal.Length, Sepal.Width)
-select.polars_data_frame <- function(.data, ...) {
+select.dpolars_df <- function(.data, ...) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- attributes(.data)$pl_grps
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -50,11 +50,11 @@ select.polars_data_frame <- function(.data, ...) {
     if (is_named(vars)) {
       grps <- names(vars)[match(grps, c(missing_grps, selected_names))]
     }
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
-#' @rdname select.polars_data_frame
+#' @rdname select.dpolars_df
 #' @export
-select.polars_lazy_frame <- select.polars_data_frame
+select.dpolars_lf <- select.dpolars_df

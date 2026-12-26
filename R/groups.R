@@ -18,7 +18,7 @@
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
 #' by_cyl <- mtcars |>
-#'   as_polars_df() |>
+#'   as_dpolars_df() |>
 #'   group_by(cyl)
 #'
 #' by_cyl
@@ -29,7 +29,7 @@
 #' )
 #' by_cyl |> filter(disp == max(disp))
 #'
-group_by.polars_data_frame <- function(
+group_by.dpolars_df <- function(
   .data,
   ...,
   maintain_order = FALSE,
@@ -61,7 +61,7 @@ group_by.polars_data_frame <- function(
   }
 
   if (length(vars) == 0) {
-    return(ungroup(.data))
+    return(ungroup(add_dpolars_class(.data)))
   }
   # need to clone, otherwise the data gets attributes, even if unassigned
   .data2 <- .data$clone()
@@ -71,10 +71,10 @@ group_by.polars_data_frame <- function(
 }
 
 #' @param x A Polars Data/LazyFrame
-#' @rdname group_by.polars_data_frame
+#' @rdname group_by.dpolars_df
 #' @export
 
-ungroup.polars_data_frame <- function(x, ...) {
+ungroup.dpolars_df <- function(x, ...) {
   x <- tag_frame(x, substitute(x))
   # need to clone, otherwise the original data loses its attributes, even if unassigned
   x2 <- x$clone()
@@ -84,13 +84,13 @@ ungroup.polars_data_frame <- function(x, ...) {
   x2
 }
 
-#' @rdname group_by.polars_data_frame
+#' @rdname group_by.dpolars_df
 #' @export
-group_by.polars_lazy_frame <- group_by.polars_data_frame
+group_by.dpolars_lf <- group_by.dpolars_df
 
-#' @rdname group_by.polars_data_frame
+#' @rdname group_by.dpolars_df
 #' @export
-ungroup.polars_lazy_frame <- ungroup.polars_data_frame
+ungroup.dpolars_lf <- ungroup.dpolars_df
 
 #' Grouping metadata
 #'
@@ -101,13 +101,13 @@ ungroup.polars_lazy_frame <- ungroup.polars_data_frame
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_g <- polars::as_polars_df(mtcars) |>
+#' pl_g <- as_dpolars_df(mtcars) |>
 #'   group_by(cyl, am)
 #'
 #' group_vars(pl_g)
 #'
 #' group_keys(pl_g)
-group_vars.polars_data_frame <- function(x) {
+group_vars.dpolars_df <- function(x) {
   grps <- attributes(x)$pl_grps
   if (length(grps) > 0) {
     grps
@@ -116,22 +116,22 @@ group_vars.polars_data_frame <- function(x) {
   }
 }
 
-#' @rdname group_vars.polars_data_frame
+#' @rdname group_vars.dpolars_df
 #' @export
-group_vars.polars_lazy_frame <- group_vars.polars_data_frame
+group_vars.dpolars_lf <- group_vars.dpolars_df
 
 #' @export
-tbl_vars.polars_data_frame <- function(x) {
+tbl_vars.dpolars_df <- function(x) {
   names(x)
 }
 
 #' @export
-tbl_vars.polars_lazy_frame <- tbl_vars.polars_data_frame
+tbl_vars.dpolars_lf <- tbl_vars.dpolars_df
 
-#' @rdname group_vars.polars_data_frame
+#' @rdname group_vars.dpolars_df
 #' @inheritParams rlang::args_dots_empty
 #' @export
-group_keys.polars_data_frame <- function(.tbl, ...) {
+group_keys.dpolars_df <- function(.tbl, ...) {
   grps <- attributes(.tbl)$pl_grps
   if (length(grps) > 0) {
     out <- .tbl$group_by(grps)$agg(pl$lit(1))$drop("literal")$sort(grps)
@@ -142,9 +142,9 @@ group_keys.polars_data_frame <- function(.tbl, ...) {
   }
 }
 
-#' @rdname group_vars.polars_data_frame
+#' @rdname group_vars.dpolars_df
 #' @export
-group_keys.polars_lazy_frame <- group_keys.polars_data_frame
+group_keys.dpolars_lf <- group_keys.dpolars_df
 
 #' Grouping metadata
 #'
@@ -158,11 +158,11 @@ group_keys.polars_lazy_frame <- group_keys.polars_data_frame
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_g <- polars::as_polars_df(iris) |>
+#' pl_g <- as_dpolars_df(iris) |>
 #'   group_by(Species)
 #'
 #' group_split(pl_g)
-group_split.polars_data_frame <- function(.tbl, ..., .keep = TRUE) {
+group_split.dpolars_df <- function(.tbl, ..., .keep = TRUE) {
   grps <- attributes(.tbl)$pl_grps
   dots <- tidyselect_dots(.tbl, ...)
 

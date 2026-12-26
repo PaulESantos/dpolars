@@ -7,9 +7,59 @@ check_polars_data <- function(x, env = caller_env()) {
   }
 }
 
+#' Convert or test `dpolars` frames
+#'
+#' `as_dpolars_df()` and `as_dpolars_lf()` wrap a Polars `DataFrame` /
+#' `LazyFrame` (or an R `data.frame` / `tibble`) in the dedicated `dpolars_df` /
+#' `dpolars_lf` classes so that `dpolars` never conflicts with `dplyr`,
+#' `polars`, or `tidypolars` S3 methods.
+#'
+#' @param x A `data.frame`, `tibble`, `polars_data_frame`, or
+#'   `polars_lazy_frame`.
+#' @param ... Passed to [as_dpolars_df()] or [as_dpolars_lf()].
+#'
+#' @return A `dpolars_df` or `dpolars_lf` object (for `as_*`), or a logical
+#'   scalar (for `is_*`).
+#' @export
+as_dpolars_df <- function(x, ...) {
+  if (!is_polars_df(x)) {
+    x <- polars::as_polars_df(x, ...)
+  }
+  add_dpolars_class(x)
+}
+
+#' @rdname as_dpolars_df
+#' @export
+as_dpolars_lf <- function(x, ...) {
+  if (!is_polars_lf(x)) {
+    x <- polars::as_polars_lf(x, ...)
+  }
+  add_dpolars_class(x)
+}
+
+#' @rdname as_dpolars_df
+#' @export
+is_dpolars_df <- function(x) {
+  inherits(x, "dpolars_df")
+}
+
+#' @rdname as_dpolars_df
+#' @export
+is_dpolars_lf <- function(x) {
+  inherits(x, "dpolars_lf")
+}
+
 add_dpolars_class <- function(x) {
-  if (!inherits(x, "dpolars")) {
-    class(x) <- c("dpolars", class(x))
+  extra <- character(0)
+  if (is_polars_df(x) && !inherits(x, "dpolars_df")) {
+    extra <- c("dpolars_df", "dpolars")
+  } else if (is_polars_lf(x) && !inherits(x, "dpolars_lf")) {
+    extra <- c("dpolars_lf", "dpolars")
+  } else if (!inherits(x, "dpolars")) {
+    extra <- "dpolars"
+  }
+  if (length(extra) > 0L) {
+    class(x) <- unique(c(extra, class(x)))
   }
   x
 }

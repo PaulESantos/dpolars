@@ -30,7 +30,7 @@
 #' @param suffix If there are non-joined duplicate variables in `x` and `y`,
 #' these suffixes will be added to the output to disambiguate them. Should be a
 #' character vector of length 2.
-#' @inheritParams slice_tail.polars_data_frame
+#' @inheritParams slice_tail.dpolars_df
 #' @param na_matches Should two `NA` values match?
 #' * `"na"`, the default, treats two `NA` values as equal.
 #' * `"never"` treats two `NA` values as different and will never match them
@@ -62,13 +62,15 @@
 #'   x = c(1, 2, 3),
 #'   y1 = c(1, 2, 3),
 #'   z = c(1, 2, 3)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test2 <- polars::pl$DataFrame(
 #'   x = c(1, 2, 4),
 #'   y2 = c(1, 2, 4),
 #'   z2 = c(4, 5, 7)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test
 #'
@@ -88,7 +90,8 @@
 #'   x = c(1, 2, 4),
 #'   y1 = c(1, 2, 4),
 #'   z = c(4, 5, 7)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' left_join(test, test2, by = "x", suffix = c("_left", "_right"))
 #'
@@ -96,14 +99,16 @@
 #' country <- polars::pl$DataFrame(
 #'   iso = c("FRA", "DEU"),
 #'   value = 1:2
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #' country
 #'
 #' country_year <- polars::pl$DataFrame(
 #'   iso = rep(c("FRA", "DEU"), each = 2),
 #'   year = rep(2019:2020, 2),
 #'   value2 = 3:6
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #' country_year
 #'
 #' # We expect that each row in "x" matches only one row in "y" but, it's not
@@ -115,7 +120,7 @@
 #'
 #' # A correct expectation would be "one-to-many":
 #' left_join(country, country_year, join_by(iso), relationship = "one-to-many")
-left_join.polars_data_frame <- function(
+left_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -143,7 +148,7 @@ left_join.polars_data_frame <- function(
 
 #' @rdname mutating-joins
 #' @export
-right_join.polars_data_frame <- function(
+right_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -171,7 +176,7 @@ right_join.polars_data_frame <- function(
 
 #' @rdname mutating-joins
 #' @export
-full_join.polars_data_frame <- function(
+full_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -199,7 +204,7 @@ full_join.polars_data_frame <- function(
 
 #' @rdname mutating-joins
 #' @export
-inner_join.polars_data_frame <- function(
+inner_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -227,19 +232,19 @@ inner_join.polars_data_frame <- function(
 
 #' @rdname mutating-joins
 #' @export
-left_join.polars_lazy_frame <- left_join.polars_data_frame
+left_join.dpolars_lf <- left_join.dpolars_df
 
 #' @rdname mutating-joins
 #' @export
-right_join.polars_lazy_frame <- right_join.polars_data_frame
+right_join.dpolars_lf <- right_join.dpolars_df
 
 #' @rdname mutating-joins
 #' @export
-full_join.polars_lazy_frame <- full_join.polars_data_frame
+full_join.dpolars_lf <- full_join.dpolars_df
 
 #' @rdname mutating-joins
 #' @export
-inner_join.polars_lazy_frame <- inner_join.polars_data_frame
+inner_join.dpolars_lf <- inner_join.dpolars_df
 
 #' Filtering joins
 #'
@@ -249,9 +254,9 @@ inner_join.polars_lazy_frame <- inner_join.polars_data_frame
 #' * `anti_join()` return all rows from `x` without a match in `y`.
 #'
 #' @param x,y Two Polars Data/LazyFrames
-#' @inheritParams left_join.polars_data_frame
+#' @inheritParams left_join.dpolars_df
 #'
-#' @inheritSection left_join.polars_data_frame Unknown arguments
+#' @inheritSection left_join.dpolars_df Unknown arguments
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
@@ -259,13 +264,15 @@ inner_join.polars_lazy_frame <- inner_join.polars_data_frame
 #'   x = c(1, 2, 3),
 #'   y = c(1, 2, 3),
 #'   z = c(1, 2, 3)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test2 <- polars::pl$DataFrame(
 #'   x = c(1, 2, 4),
 #'   y = c(1, 2, 4),
 #'   z2 = c(1, 2, 4)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test
 #'
@@ -276,7 +283,7 @@ inner_join.polars_lazy_frame <- inner_join.polars_data_frame
 #'
 #' # only keep the rows of `test` that don't have matching keys in `test2`
 #' anti_join(test, test2, by = c("x", "y"))
-semi_join.polars_data_frame <- function(
+semi_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -297,10 +304,10 @@ semi_join.polars_data_frame <- function(
   )
 }
 
-#' @rdname semi_join.polars_data_frame
+#' @rdname semi_join.dpolars_df
 #' @export
 
-anti_join.polars_data_frame <- function(
+anti_join.dpolars_df <- function(
   x,
   y,
   by = NULL,
@@ -321,41 +328,43 @@ anti_join.polars_data_frame <- function(
   )
 }
 
-#' @rdname semi_join.polars_data_frame
+#' @rdname semi_join.dpolars_df
 #' @export
-semi_join.polars_lazy_frame <- semi_join.polars_data_frame
+semi_join.dpolars_lf <- semi_join.dpolars_df
 
-#' @rdname semi_join.polars_data_frame
+#' @rdname semi_join.dpolars_df
 #' @export
-anti_join.polars_lazy_frame <- anti_join.polars_data_frame
+anti_join.dpolars_lf <- anti_join.dpolars_df
 
 #' Cross join
 #'
 #' Cross joins match each row in `x` to every row in `y`, resulting in a dataset
 #' with `nrow(x) * nrow(y)` rows.
 #'
-#' @inheritParams left_join.polars_data_frame
+#' @inheritParams left_join.dpolars_df
 #'
-#' @inheritSection left_join.polars_data_frame Unknown arguments
+#' @inheritSection left_join.dpolars_df Unknown arguments
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
 #' test <- polars::pl$DataFrame(
 #'   origin = c("ALG", "FRA", "GER"),
 #'   year = c(2020, 2020, 2021)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test2 <- polars::pl$DataFrame(
 #'   destination = c("USA", "JPN", "BRA"),
 #'   language = c("english", "japanese", "portuguese")
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' test
 #'
 #' test2
 #'
 #' cross_join(test, test2)
-cross_join.polars_data_frame <- function(x, y, ..., suffix = c(".x", ".y")) {
+cross_join.dpolars_df <- function(x, y, ..., suffix = c(".x", ".y")) {
   x <- tag_frame(x, substitute(x))
   y <- tag_frame(y, substitute(y))
   check_dots_empty_ignore(..., .unsupported = "copy")
@@ -370,9 +379,9 @@ cross_join.polars_data_frame <- function(x, y, ..., suffix = c(".x", ".y")) {
   )
 }
 
-#' @rdname cross_join.polars_data_frame
+#' @rdname cross_join.dpolars_df
 #' @export
-cross_join.polars_lazy_frame <- cross_join.polars_data_frame
+cross_join.dpolars_lf <- cross_join.dpolars_df
 
 join_ <- function(x, y, by = NULL, how, suffix, na_matches, relationship) {
   all_df_or_lf <- all(

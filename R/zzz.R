@@ -18,7 +18,7 @@
   )
   col_right <- paste0(
     cli::col_green(cli::symbol$tick),
-    " dplyr S3 methods (0 conflicts)"
+    " dpolars_df/lf S3 (0 conflicts)"
   )
 
   packageStartupMessage(paste0(header, "\n", col_left, "     ", col_right))

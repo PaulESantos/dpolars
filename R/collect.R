@@ -41,16 +41,16 @@
 #' - `"streaming"`: Use the streaming engine, usually faster and can handle
 #'   larger-than-memory data. This doesn't guarantee the row order of the output,
 #'   so you need to explicitly sort your data if you a specific row order.
-#' @inheritParams slice_tail.polars_data_frame
+#' @inheritParams slice_tail.dpolars_df
 #'
 #' @param .name_repair,uint8,int64,date,time,decimal,as_clock_class,ambiguous,non_existent Parameters to control the conversion from polars types to R. See
-#' `?polars:::as.data.frame.polars_lazy_frame` for explanations and accepted
+#' `?polars:::as.data.frame.dpolars_lf` for explanations and accepted
 #' values.
 #'
 #' @return `compute()` returns a Polars DataFrame, `collect()` returns a tibble.
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' dat_lazy <- polars::as_polars_df(iris)$lazy()
+#' dat_lazy <- as_dpolars_lf(iris)
 #'
 #' compute(dat_lazy)
 #'
@@ -66,7 +66,7 @@
 #'   select(starts_with("Sepal")) |>
 #'   filter(between(Sepal.Length, 5, 6)) |>
 #'   collect()
-compute.polars_lazy_frame <- function(
+compute.dpolars_lf <- function(
   x,
   ...,
   type_coercion = TRUE,
@@ -105,19 +105,18 @@ compute.polars_lazy_frame <- function(
     engine = engine
   ))
 
-  out <- if (is_grouped) {
-    out |>
+  out <- add_dpolars_class(out)
+  if (is_grouped) {
+    out <- out |>
       group_by(all_of(grps), maintain_order = mo)
-  } else {
-    out
   }
 
-  add_dpolars_class(out)
+  out
 }
 
-#' @rdname compute.polars_lazy_frame
+#' @rdname compute.dpolars_lf
 #' @export
-collect.polars_lazy_frame <- function(
+collect.dpolars_lf <- function(
   x,
   ...,
   type_coercion = TRUE,

@@ -6,7 +6,7 @@
 #' and one column for each of the summary statistics that you have specified.
 #'
 #' @param .data A Polars Data/LazyFrame
-#' @inheritParams mutate.polars_data_frame
+#' @inheritParams mutate.dpolars_df
 #' @param .groups Grouping structure of the result. Must be one of:
 #' * `"drop_last"` (default): drop the last level of grouping;
 #' * `"drop"`: all levels of grouping are dropped;
@@ -21,15 +21,15 @@
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
 #' mtcars |>
-#'   as_polars_df() |>
+#'   as_dpolars_df() |>
 #'   group_by(cyl) |>
 #'   summarize(m_gear = mean(gear), sd_gear = sd(gear))
 #'
 #' # an alternative syntax is to use `.by`
 #' mtcars |>
-#'   as_polars_df() |>
+#'   as_dpolars_df() |>
 #'   summarize(m_gear = mean(gear), sd_gear = sd(gear), .by = cyl)
-summarize.polars_data_frame <- function(
+summarize.dpolars_df <- function(
   .data,
   ...,
   .by = NULL,
@@ -113,9 +113,9 @@ summarize.polars_data_frame <- function(
     if (length(grps) == 0) {
       return(.data)
     }
-    group_by(.data, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(.data), all_of(grps), maintain_order = mo)
   } else if (isTRUE(is_rowwise)) {
-    rowwise(.data)
+    rowwise(add_dpolars_class(.data))
   } else {
     .data
   }
@@ -123,14 +123,14 @@ summarize.polars_data_frame <- function(
   add_dpolars_class(out)
 }
 
-#' @rdname summarize.polars_data_frame
+#' @rdname summarize.dpolars_df
 #' @export
-summarise.polars_data_frame <- summarize.polars_data_frame
+summarise.dpolars_df <- summarize.dpolars_df
 
-#' @rdname summarize.polars_data_frame
+#' @rdname summarize.dpolars_df
 #' @export
-summarize.polars_lazy_frame <- summarize.polars_data_frame
+summarize.dpolars_lf <- summarize.dpolars_df
 
-#' @rdname summarize.polars_data_frame
+#' @rdname summarize.dpolars_df
 #' @export
-summarise.polars_lazy_frame <- summarize.polars_data_frame
+summarise.dpolars_lf <- summarize.dpolars_df

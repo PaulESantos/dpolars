@@ -11,7 +11,8 @@
 #'   x1 = c("a", "a", "b", "a", "c"),
 #'   x2 = c(2, 1, 5, 3, 1),
 #'   value = sample(1:5)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' arrange(pl_test, x1)
 #' arrange(pl_test, x1, -x2)
@@ -22,7 +23,7 @@
 #'   group_by(x1) |>
 #'   arrange(-x2, .by_group = TRUE)
 
-arrange.polars_data_frame <- function(.data, ..., .by_group = FALSE) {
+arrange.dpolars_df <- function(.data, ..., .by_group = FALSE) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- attributes(.data)$pl_grps
   mo <- attributes(.data)$maintain_grp_order
@@ -63,13 +64,14 @@ arrange.polars_data_frame <- function(.data, ..., .by_group = FALSE) {
 
   out <- .data$sort(!!!to_sort_with, nulls_last = TRUE)
 
+  out <- add_dpolars_class(out)
   if (is_grouped) {
     out <- out |>
       group_by(all_of(grps), maintain_order = mo)
   }
 
-  add_dpolars_class(out)
+  out
 }
 
 #' @export
-arrange.polars_lazy_frame <- arrange.polars_data_frame
+arrange.dpolars_lf <- arrange.dpolars_df

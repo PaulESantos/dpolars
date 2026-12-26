@@ -11,12 +11,12 @@
 #' @param x A Polars LazyFrame.
 #' @param optimized Logical. If `TRUE` (default), show the query optimized by
 #' Polars. Otherwise, show the initial query.
-#' @inheritParams summary.polars_data_frame
+#' @inheritParams summary.dpolars_df
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
 #' query <- mtcars |>
-#'   as_polars_lf() |>
+#'   as_dpolars_lf() |>
 #'   arrange(drat) |>
 #'   filter(cyl == 3) |>
 #'   select(mpg)
@@ -31,7 +31,7 @@
 #' # optimized query run by polars
 #' cat(explain(query))
 # nocov start
-explain.polars_lazy_frame <- function(x, optimized = TRUE, ...) {
+explain.dpolars_lf <- function(x, optimized = TRUE, ...) {
   x$explain(optimized = optimized)
 }
 # nocov end

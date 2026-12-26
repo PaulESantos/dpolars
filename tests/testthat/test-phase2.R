@@ -4,8 +4,8 @@ test_that("ranking and cumulative helpers match dplyr", {
     b_any = c(FALSE, NA, TRUE, FALSE, NA),
     b_all = c(TRUE, NA, FALSE, TRUE, NA)
   )
-  pl_df <- as_polars_df(df)
-  pl_lf <- as_polars_lf(df)
+  pl_df <- as_dpolars_df(df)
+  pl_lf <- as_dpolars_lf(df)
 
   res_df <- pl_df |>
     mutate(
@@ -46,8 +46,8 @@ test_that("ranking and cumulative helpers match dplyr", {
 
 test_that("reframe returns ungrouped multi-row results", {
   df <- tibble::tibble(g = c("a", "a", "b", "b"), x = c(1, 3, 2, 4))
-  pl_df <- as_polars_df(df)
-  pl_lf <- as_polars_lf(df)
+  pl_df <- as_dpolars_df(df)
+  pl_lf <- as_dpolars_lf(df)
 
   out <- pl_df |>
     group_by(g) |>
@@ -66,7 +66,7 @@ test_that("reframe returns ungrouped multi-row results", {
 
 test_that("pick and c_across work in translated expressions", {
   df <- tibble::tibble(a = c(1, 1, 2), b = c(10, 10, 20), c = c(5, 6, 7))
-  pl_df <- as_polars_df(df)
+  pl_df <- as_dpolars_df(df)
 
   expect_equal(
     pl_df |> summarize(nd = n_distinct(pick(a, b))) |> as_tibble(),

@@ -8,10 +8,10 @@
 #' @export
 #' @examples
 #' mtcars |>
-#'   as_polars_df() |>
+#'   as_dpolars_df() |>
 #'   summary(percentiles = c(0.2, 0.4, 0.6, 0.8))
 
-summary.polars_data_frame <- function(
+summary.dpolars_df <- function(
   object,
   percentiles = c(0.25, 0.5, 0.75),
   ...

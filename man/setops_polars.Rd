@@ -2,43 +2,43 @@
 % Please edit documentation in R/sets.R
 \name{setops_polars}
 \alias{setops_polars}
-\alias{union_all.polars_data_frame}
-\alias{union_all.polars_lazy_frame}
-\alias{union.polars_data_frame}
-\alias{union.polars_lazy_frame}
-\alias{intersect.polars_data_frame}
-\alias{intersect.polars_lazy_frame}
-\alias{setdiff.polars_data_frame}
-\alias{setdiff.polars_lazy_frame}
-\alias{symdiff.polars_data_frame}
-\alias{symdiff.polars_lazy_frame}
-\alias{setequal.polars_data_frame}
-\alias{setequal.polars_lazy_frame}
+\alias{union_all.dpolars_df}
+\alias{union_all.dpolars_lf}
+\alias{union.dpolars_df}
+\alias{union.dpolars_lf}
+\alias{intersect.dpolars_df}
+\alias{intersect.dpolars_lf}
+\alias{setdiff.dpolars_df}
+\alias{setdiff.dpolars_lf}
+\alias{symdiff.dpolars_df}
+\alias{symdiff.dpolars_lf}
+\alias{setequal.dpolars_df}
+\alias{setequal.dpolars_lf}
 \title{Set operations for Polars Data/LazyFrames}
 \usage{
-\method{union_all}{polars_data_frame}(x, y, ...)
+\method{union_all}{dpolars_df}(x, y, ...)
 
-\method{union_all}{polars_lazy_frame}(x, y, ...)
+\method{union_all}{dpolars_lf}(x, y, ...)
 
-\method{union}{polars_data_frame}(x, y, ...)
+\method{union}{dpolars_df}(x, y, ...)
 
-\method{union}{polars_lazy_frame}(x, y, ...)
+\method{union}{dpolars_lf}(x, y, ...)
 
-\method{intersect}{polars_data_frame}(x, y, ...)
+\method{intersect}{dpolars_df}(x, y, ...)
 
-\method{intersect}{polars_lazy_frame}(x, y, ...)
+\method{intersect}{dpolars_lf}(x, y, ...)
 
-\method{setdiff}{polars_data_frame}(x, y, ...)
+\method{setdiff}{dpolars_df}(x, y, ...)
 
-\method{setdiff}{polars_lazy_frame}(x, y, ...)
+\method{setdiff}{dpolars_lf}(x, y, ...)
 
-\method{symdiff}{polars_data_frame}(x, y, ...)
+\method{symdiff}{dpolars_df}(x, y, ...)
 
-\method{symdiff}{polars_lazy_frame}(x, y, ...)
+\method{symdiff}{dpolars_lf}(x, y, ...)
 
-\method{setequal}{polars_data_frame}(x, y, ignore_col_order = TRUE, ignore_row_order = TRUE, ...)
+\method{setequal}{dpolars_df}(x, y, ignore_col_order = TRUE, ignore_row_order = TRUE, ...)
 
-\method{setequal}{polars_lazy_frame}(x, y, ignore_col_order = TRUE, ignore_row_order = TRUE, ...)
+\method{setequal}{dpolars_lf}(x, y, ignore_col_order = TRUE, ignore_row_order = TRUE, ...)
 }
 \arguments{
 \item{x, y}{Polars DataFrames or LazyFrames with compatible columns.}

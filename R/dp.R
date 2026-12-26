@@ -32,7 +32,7 @@
 #' # List of all functions stored in this object
 #' sort(names(.dp))
 #'
-#' dat <- polars::pl$DataFrame(x = 1:5)
+#' dat <- polars::pl$DataFrame(x = 1:5) |> as_dpolars_df()
 #' dat |>
 #'   mutate(y = .dp$between_dplyr(x, 2, 4))
 .dp <- new.env(parent = emptyenv())

@@ -2,10 +2,10 @@ test_that("set operations match dplyr", {
   df1 <- tibble::tibble(x = c(1, 2, 2, NA), y = c("a", "b", "b", "z"))
   df2 <- tibble::tibble(y = c("b", "c", "z"), x = c(2, 3, NA))
 
-  pl1 <- as_polars_df(df1)
-  pl2 <- as_polars_df(df2)
-  lf1 <- as_polars_lf(df1)
-  lf2 <- as_polars_lf(df2)
+  pl1 <- as_dpolars_df(df1)
+  pl2 <- as_dpolars_df(df2)
+  lf1 <- as_dpolars_lf(df1)
+  lf2 <- as_dpolars_lf(df2)
 
   expect_equal(
     union_all(pl1, pl2) |> as_tibble(),

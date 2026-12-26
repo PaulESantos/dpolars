@@ -22,15 +22,16 @@
 #'   iso_o = c(rep(c("AA", "AB"), each = 2), "AC", "DC"),
 #'   iso_d = rep(c("BA", "BB", "BC"), each = 2),
 #'   value = c(2, 2, 3, 4, 5, 6)
-#' )
+#' ) |>
+#'   as_dpolars_df()
 #'
 #' distinct(pl_test)
 #' distinct(pl_test, iso_o)
 #'
-#' duplicated_rows(pl_test)
-#' duplicated_rows(pl_test, iso_o, iso_d)
+#' duplicated_rows_dpolars(pl_test)
+#' duplicated_rows_dpolars(pl_test, iso_o, iso_d)
 
-distinct.polars_data_frame <- function(
+distinct.dpolars_df <- function(
   .data,
   ...,
   .keep_all = FALSE,
@@ -56,19 +57,19 @@ distinct.polars_data_frame <- function(
     maintain_order = maintain_order
   )
   if (length(grps) > 0) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
-#' @rdname distinct.polars_data_frame
+#' @rdname distinct.dpolars_df
 #' @export
-distinct.polars_lazy_frame <- distinct.polars_data_frame
+distinct.dpolars_lf <- distinct.dpolars_df
 
-#' @rdname distinct.polars_data_frame
+#' @rdname distinct.dpolars_df
 #' @export
 
-duplicated_rows <- function(.data, ...) {
+duplicated_rows_dpolars <- function(.data, ...) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- attributes(.data)$pl_grps
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -81,7 +82,7 @@ duplicated_rows <- function(.data, ...) {
   }
   out <- .data$filter(pl$struct(vars)$is_duplicated())
   if (length(grps) > 0) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }

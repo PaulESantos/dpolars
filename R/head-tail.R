@@ -2,7 +2,7 @@
 # are cases where we cannot record the query at any time, e.g.:
 # mtcars |> as_polars_df() |> head() |> show_query()
 #' @export
-head.polars_data_frame <- function(x, n = 6L, ...) {
+head.dpolars_df <- function(x, n = 6L, ...) {
   x <- tag_frame(x, substitute(x))
   grps <- attributes(x)$pl_grps
   mo <- attributes(x)$maintain_grp_order %||% FALSE
@@ -14,16 +14,16 @@ head.polars_data_frame <- function(x, n = 6L, ...) {
   }
 
   if (!is.null(grps)) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
 #' @export
-head.polars_lazy_frame <- head.polars_data_frame
+head.dpolars_lf <- head.dpolars_df
 
 #' @export
-tail.polars_data_frame <- function(x, n = 6L, ...) {
+tail.dpolars_df <- function(x, n = 6L, ...) {
   x <- tag_frame(x, substitute(x))
   grps <- attributes(x)$pl_grps
   mo <- attributes(x)$maintain_grp_order %||% FALSE
@@ -35,10 +35,10 @@ tail.polars_data_frame <- function(x, n = 6L, ...) {
   }
 
   if (!is.null(grps)) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
   add_dpolars_class(out)
 }
 
 #' @export
-tail.polars_lazy_frame <- tail.polars_data_frame
+tail.dpolars_lf <- tail.dpolars_df

@@ -2,25 +2,25 @@
 % Please edit documentation in R/rows.R
 \name{rows_polars}
 \alias{rows_polars}
-\alias{rows_append.polars_data_frame}
-\alias{rows_append.polars_lazy_frame}
-\alias{rows_insert.polars_data_frame}
-\alias{rows_insert.polars_lazy_frame}
-\alias{rows_delete.polars_data_frame}
-\alias{rows_delete.polars_lazy_frame}
-\alias{rows_update.polars_data_frame}
-\alias{rows_update.polars_lazy_frame}
-\alias{rows_patch.polars_data_frame}
-\alias{rows_patch.polars_lazy_frame}
-\alias{rows_upsert.polars_data_frame}
-\alias{rows_upsert.polars_lazy_frame}
+\alias{rows_append.dpolars_df}
+\alias{rows_append.dpolars_lf}
+\alias{rows_insert.dpolars_df}
+\alias{rows_insert.dpolars_lf}
+\alias{rows_delete.dpolars_df}
+\alias{rows_delete.dpolars_lf}
+\alias{rows_update.dpolars_df}
+\alias{rows_update.dpolars_lf}
+\alias{rows_patch.dpolars_df}
+\alias{rows_patch.dpolars_lf}
+\alias{rows_upsert.dpolars_df}
+\alias{rows_upsert.dpolars_lf}
 \title{Manipulate individual rows of Polars Data/LazyFrames}
 \usage{
-\method{rows_append}{polars_data_frame}(x, y, ..., copy = FALSE, in_place = FALSE)
+\method{rows_append}{dpolars_df}(x, y, ..., copy = FALSE, in_place = FALSE)
 
-\method{rows_append}{polars_lazy_frame}(x, y, ..., copy = FALSE, in_place = FALSE)
+\method{rows_append}{dpolars_lf}(x, y, ..., copy = FALSE, in_place = FALSE)
 
-\method{rows_insert}{polars_data_frame}(
+\method{rows_insert}{dpolars_df}(
   x,
   y,
   by = NULL,
@@ -30,7 +30,7 @@
   in_place = FALSE
 )
 
-\method{rows_insert}{polars_lazy_frame}(
+\method{rows_insert}{dpolars_lf}(
   x,
   y,
   by = NULL,
@@ -40,7 +40,7 @@
   in_place = FALSE
 )
 
-\method{rows_delete}{polars_data_frame}(
+\method{rows_delete}{dpolars_df}(
   x,
   y,
   by = NULL,
@@ -50,7 +50,7 @@
   in_place = FALSE
 )
 
-\method{rows_delete}{polars_lazy_frame}(
+\method{rows_delete}{dpolars_lf}(
   x,
   y,
   by = NULL,
@@ -60,7 +60,7 @@
   in_place = FALSE
 )
 
-\method{rows_update}{polars_data_frame}(
+\method{rows_update}{dpolars_df}(
   x,
   y,
   by = NULL,
@@ -70,7 +70,7 @@
   in_place = FALSE
 )
 
-\method{rows_update}{polars_lazy_frame}(
+\method{rows_update}{dpolars_lf}(
   x,
   y,
   by = NULL,
@@ -80,7 +80,7 @@
   in_place = FALSE
 )
 
-\method{rows_patch}{polars_data_frame}(
+\method{rows_patch}{dpolars_df}(
   x,
   y,
   by = NULL,
@@ -90,7 +90,7 @@
   in_place = FALSE
 )
 
-\method{rows_patch}{polars_lazy_frame}(
+\method{rows_patch}{dpolars_lf}(
   x,
   y,
   by = NULL,
@@ -100,9 +100,9 @@
   in_place = FALSE
 )
 
-\method{rows_upsert}{polars_data_frame}(x, y, by = NULL, ..., copy = FALSE, in_place = FALSE)
+\method{rows_upsert}{dpolars_df}(x, y, by = NULL, ..., copy = FALSE, in_place = FALSE)
 
-\method{rows_upsert}{polars_lazy_frame}(x, y, by = NULL, ..., copy = FALSE, in_place = FALSE)
+\method{rows_upsert}{dpolars_lf}(x, y, by = NULL, ..., copy = FALSE, in_place = FALSE)
 }
 \arguments{
 \item{x, y}{Polars DataFrames or LazyFrames.}

@@ -30,8 +30,8 @@ si funcionan en modo *lazy* y qué diferencias o límites existen.
 library(dplyr)
 library(dpolars)
 
-pl_df <- as_polars_df(mtcars) # Eager (DataFrame)
-pl_lf <- as_polars_lf(mtcars) # Lazy  (LazyFrame)
+pl_df <- as_dpolars_df(mtcars) # Eager (DataFrame)
+pl_lf <- as_dpolars_lf(mtcars) # Lazy  (LazyFrame)
 ```
 
 Los verbos S3 se despachan automáticamente según la clase del objeto
@@ -102,8 +102,8 @@ a expresiones `polars` mediante funciones `pl_<función>_dplyr`.
 | `semi_join()` | `semi_join()` | `$join(how = "semi")` | Sí | — |
 | `anti_join()` | `anti_join()` | `$join(how = "anti")` | Sí | — |
 | `cross_join()` | `cross_join()` | `$join(how = "cross")` | Sí | — |
-| `bind_rows()` | `bind_rows_polars()` | `pl$concat(how = "diagonal_relaxed")` | Sí | `dplyr::bind_rows()` no es genérico S3. |
-| `bind_cols()` | `bind_cols_polars()` | `pl$concat(how = "horizontal_extend")` | Sí | `dplyr::bind_cols()` no es genérico S3. |
+| `bind_rows()` | `bind_rows_dpolars()` | `pl$concat(how = "diagonal_relaxed")` | Sí | `dplyr::bind_rows()` no es genérico S3. |
+| `bind_cols()` | `bind_cols_dpolars()` | `pl$concat(how = "horizontal_extend")` | Sí | `dplyr::bind_cols()` no es genérico S3. |
 
 ---
 

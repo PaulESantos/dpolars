@@ -15,7 +15,8 @@
 #' @export
 #' @return A Polars Data/LazyFrame.
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' df <- polars::pl$DataFrame(x = c(1, 3, 4), y = c(2, 1, 5), z = c(2, 3, 1))
+#' df <- polars::pl$DataFrame(x = c(1, 3, 4), y = c(2, 1, 5), z = c(2, 3, 1)) |>
+#'   as_dpolars_df()
 #'
 #' # Compute the mean of x, y, z in each row
 #' df |>
@@ -26,7 +27,7 @@
 #' df |>
 #'  rowwise() |>
 #'  mutate(min = min(c(x, y)), max = max(c(x, y)))
-rowwise.polars_data_frame <- function(data, ...) {
+rowwise.dpolars_df <- function(data, ...) {
   data <- tag_frame(data, substitute(data))
   if (!is.null(attributes(data)$pl_grps)) {
     cli_abort("Cannot use {.fn rowwise} on grouped data.")
@@ -42,6 +43,6 @@ rowwise.polars_data_frame <- function(data, ...) {
   add_dpolars_class(data2)
 }
 
-#' @rdname rowwise.polars_data_frame
+#' @rdname rowwise.dpolars_df
 #' @export
-rowwise.polars_lazy_frame <- rowwise.polars_data_frame
+rowwise.dpolars_lf <- rowwise.dpolars_df

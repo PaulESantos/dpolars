@@ -4,7 +4,7 @@
 #' `r lifecycle::badge("experimental")`
 #'
 #' Partitioning schemes are used to write multiple files with `sink_*()` and
-#' `write_*_polars()` functions. `partition_by()` allows to configure the
+#' `write_*_polars()` functions. `partition_by_dpolars()` allows to configure the
 #' the writing process to multiple output files. It supports partitioning by
 #' key, file size limits, or both.
 #'
@@ -25,7 +25,7 @@
 #' `key` is specified without `max_rows_per_file`, otherwise unlimited.
 #'
 #' @export
-partition_by <- function(
+partition_by_dpolars <- function(
   base_path,
   ...,
   key = NULL,

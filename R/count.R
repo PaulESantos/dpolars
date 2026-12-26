@@ -8,7 +8,7 @@
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' test <- polars::as_polars_df(mtcars)
+#' test <- as_dpolars_df(mtcars)
 #'
 #' # grouping variables must be specified in count() and add_count()
 #' count(test, cyl)
@@ -25,7 +25,7 @@
 #' test |>
 #'   group_by(cyl, am) |>
 #'   tally(sort = TRUE, name = "count")
-count.polars_data_frame <- function(
+count.dpolars_df <- function(
   x,
   ...,
   wt = NULL,
@@ -78,7 +78,7 @@ count.polars_data_frame <- function(
       } else {
         out <- out$sort(grps)
       }
-      out <- group_by(out, all_of(grps), maintain_order = mo)
+      out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
     } else {
       out <- x$select(pl$len()$alias(name))
     }
@@ -134,15 +134,15 @@ count.polars_data_frame <- function(
   }
 
   if (is_grouped) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
 
   add_dpolars_class(out)
 }
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-tally.polars_data_frame <- function(x, wt = NULL, sort = FALSE, name = "n") {
+tally.dpolars_df <- function(x, wt = NULL, sort = FALSE, name = "n") {
   x <- tag_frame(x, substitute(x))
   if (!missing(wt)) {
     check_unsupported_arg(wt = quo_text(enquo(wt)))
@@ -153,25 +153,25 @@ tally.polars_data_frame <- function(x, wt = NULL, sort = FALSE, name = "n") {
 
   if (length(grps) > 1) {
     grps <- grps[-length(grps)]
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else if (length(grps) == 1) {
-    out <- ungroup(out)
+    out <- ungroup(add_dpolars_class(out))
   }
 
   add_dpolars_class(out)
 }
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-count.polars_lazy_frame <- count.polars_data_frame
+count.dpolars_lf <- count.dpolars_df
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-tally.polars_lazy_frame <- tally.polars_data_frame
+tally.dpolars_lf <- tally.dpolars_df
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-add_count.polars_data_frame <- function(
+add_count.dpolars_df <- function(
   x,
   ...,
   wt = NULL,
@@ -222,7 +222,7 @@ add_count.polars_data_frame <- function(
           descending = c(TRUE, rep(FALSE, length(grps)))
         )
       }
-      out <- group_by(out, all_of(grps), maintain_order = mo)
+      out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
     } else {
       out <- x$with_columns(pl$len()$alias(name))
     }
@@ -266,19 +266,19 @@ add_count.polars_data_frame <- function(
   }
 
   if (is_grouped) {
-    out <- group_by(out, all_of(grps), maintain_order = mo)
+    out <- group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   }
 
   add_dpolars_class(out)
 }
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-add_count.polars_lazy_frame <- add_count.polars_data_frame
+add_count.dpolars_lf <- add_count.dpolars_df
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-add_tally.polars_data_frame <- function(x, wt = NULL, sort = FALSE, name = "n") {
+add_tally.dpolars_df <- function(x, wt = NULL, sort = FALSE, name = "n") {
   x <- tag_frame(x, substitute(x))
   if (!missing(wt)) {
     check_unsupported_arg(wt = quo_text(enquo(wt)))
@@ -286,9 +286,9 @@ add_tally.polars_data_frame <- function(x, wt = NULL, sort = FALSE, name = "n") 
   add_count(x, sort = sort, name = name)
 }
 
-#' @rdname count.polars_data_frame
+#' @rdname count.dpolars_df
 #' @export
-add_tally.polars_lazy_frame <- add_tally.polars_data_frame
+add_tally.dpolars_lf <- add_tally.dpolars_df
 
 
 check_count_name <- function(x, vars, name) {

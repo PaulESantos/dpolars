@@ -40,7 +40,7 @@
 #' withr::with_options(
 #'   list(dpolars_record_query = TRUE),
 #'   mtcars |>
-#'     as_polars_lf() |>
+#'     as_dpolars_lf() |>
 #'     filter(cyl == 4) |>
 #'     mutate(
 #'       mpg2 = mpg * 2,
@@ -49,7 +49,7 @@
 #'     ) |>
 #'     show_query()
 #' )
-show_query.polars_data_frame <- function(x, ...) {
+show_query.dpolars_df <- function(x, ...) {
   check_dots_empty()
   text <- tp_query_text(x)
   if (is.null(text)) {
@@ -73,9 +73,9 @@ show_query.polars_data_frame <- function(x, ...) {
   invisible(x)
 }
 
-#' @rdname show_query.polars_data_frame
+#' @rdname show_query.dpolars_df
 #' @export
-show_query.polars_lazy_frame <- show_query.polars_data_frame
+show_query.dpolars_lf <- show_query.dpolars_df
 
 # ------------------------------------------------------------------------
 # Query recording infrastructure.

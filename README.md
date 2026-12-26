@@ -35,7 +35,7 @@ devtools::load_all()
 library(dplyr)
 library(dpolars)
 
-pl_mtcars <- as_polars_df(mtcars)
+pl_mtcars <- as_dpolars_df(mtcars)
 
 # Daily verbs + new Phase 1 helpers
 pl_mtcars |>
@@ -52,8 +52,8 @@ pl_mtcars |>
   )
 
 # Set operations
-df1 <- as_polars_df(tibble::tibble(x = 1:3, y = c("a", "b", "c")))
-df2 <- as_polars_df(tibble::tibble(x = 2:4, y = c("b", "c", "d")))
+df1 <- as_dpolars_df(tibble::tibble(x = 1:3, y = c("a", "b", "c")))
+df2 <- as_dpolars_df(tibble::tibble(x = 2:4, y = c("b", "c", "d")))
 
 union(df1, df2)
 intersect(df1, df2)
@@ -71,7 +71,7 @@ setequal(df1, df1)
 | **Rows** | `arrange`, `distinct`, `filter`, `filter_out`, `slice`, `slice_head`, `slice_tail`, `slice_sample`, `slice_min`, `slice_max` |
 | **Columns** | `mutate`, `transmute`, `select`, `relocate`, `rename`, `rename_with`, `pull` |
 | **Groups & Summaries** | `group_by`, `ungroup`, `group_vars`, `group_keys`, `group_split`, `rowwise`, `summarize`/`summarise`, `reframe`, `count`, `add_count`, `tally`, `add_tally` |
-| **Joins & Binding** | `inner_join`, `left_join`, `right_join`, `full_join`, `semi_join`, `anti_join`, `cross_join`, `bind_rows_polars`, `bind_cols_polars` |
+| **Joins & Binding** | `inner_join`, `left_join`, `right_join`, `full_join`, `semi_join`, `anti_join`, `cross_join`, `bind_rows_dpolars`, `bind_cols_dpolars` |
 | **Row Mutation** | `rows_append`, `rows_insert`, `rows_update`, `rows_patch`, `rows_upsert`, `rows_delete` |
 | **Set Operations** | `union`, `union_all`, `intersect`, `setdiff`, `symdiff`, `setequal` *(eager only)* |
 | **Selection & Column-wise** | `across`, `if_any`, `if_all`, `pick`, `c_across` *(rowwise)* |

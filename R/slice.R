@@ -8,16 +8,16 @@
 #'   is not maintained, use `group_by()` if you want more control over it.
 #' @inheritParams rlang::check_dots_empty0
 #'
-#' @inheritSection left_join.polars_data_frame Unknown arguments
+#' @inheritSection left_join.dpolars_df Unknown arguments
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_test <- polars::as_polars_df(iris)
+#' pl_test <- as_dpolars_df(iris)
 #' slice_head(pl_test, n = 3)
 #' slice_tail(pl_test, n = 3)
 #' slice_sample(pl_test, n = 5)
 #' slice_sample(pl_test, prop = 0.1)
-slice_tail.polars_data_frame <- function(.data, ..., n, by = NULL) {
+slice_tail.dpolars_df <- function(.data, ..., n, by = NULL) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- get_grps(.data, rlang::enquo(by), env = rlang::current_env())
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -34,7 +34,7 @@ slice_tail.polars_data_frame <- function(.data, ..., n, by = NULL) {
   }
 
   out <- if (is_grouped && missing(by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -42,13 +42,13 @@ slice_tail.polars_data_frame <- function(.data, ..., n, by = NULL) {
   add_dpolars_class(out)
 }
 
-#' @rdname slice_tail.polars_data_frame
+#' @rdname slice_tail.dpolars_df
 #' @export
-slice_tail.polars_lazy_frame <- slice_tail.polars_data_frame
+slice_tail.dpolars_lf <- slice_tail.dpolars_df
 
-#' @rdname slice_tail.polars_data_frame
+#' @rdname slice_tail.dpolars_df
 #' @export
-slice_head.polars_data_frame <- function(.data, ..., n, by = NULL) {
+slice_head.dpolars_df <- function(.data, ..., n, by = NULL) {
   .data <- tag_frame(.data, substitute(.data))
   grps <- get_grps(.data, rlang::enquo(by), env = rlang::current_env())
   mo <- attributes(.data)$maintain_grp_order %||% FALSE
@@ -65,7 +65,7 @@ slice_head.polars_data_frame <- function(.data, ..., n, by = NULL) {
   }
 
   out <- if (is_grouped && missing(by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -73,17 +73,17 @@ slice_head.polars_data_frame <- function(.data, ..., n, by = NULL) {
   add_dpolars_class(out)
 }
 
-#' @rdname slice_tail.polars_data_frame
+#' @rdname slice_tail.dpolars_df
 #' @export
-slice_head.polars_lazy_frame <- slice_head.polars_data_frame
+slice_head.dpolars_lf <- slice_head.dpolars_df
 
 #' @param prop Proportion of rows to select. Cannot be used with `n`.
 #' @param replace Perform the sampling with replacement (`TRUE`) or without
 #' (`FALSE`).
 #'
-#' @rdname slice_tail.polars_data_frame
+#' @rdname slice_tail.dpolars_df
 #' @export
-slice_sample.polars_data_frame <- function(
+slice_sample.dpolars_df <- function(
   .data,
   ...,
   n = NULL,
@@ -141,7 +141,7 @@ slice_sample.polars_data_frame <- function(
   }
 
   out <- if (is_grouped && missing(by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -162,7 +162,7 @@ slice_sample.polars_data_frame <- function(
 #' @param .preserve Not supported by `dpolars`.
 #'
 #' @export
-slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
+slice.dpolars_df <- function(.data, ..., .by = NULL, .preserve = FALSE) {
   .data <- tag_frame(.data, substitute(.data))
   if (!missing(.preserve) && isTRUE(.preserve)) {
     cli_abort(
@@ -188,7 +188,7 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
   if (length(idx_vals) == 0) {
     out <- .data$head(0)
     out <- if (is_grouped && missing(.by)) {
-      group_by(out, all_of(grps), maintain_order = mo)
+      group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
     } else {
       out
     }
@@ -262,7 +262,7 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
   }
 
   out <- if (is_grouped && missing(.by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }
@@ -270,9 +270,9 @@ slice.polars_data_frame <- function(.data, ..., .by = NULL, .preserve = FALSE) {
   add_dpolars_class(out)
 }
 
-#' @rdname slice.polars_data_frame
+#' @rdname slice.dpolars_df
 #' @export
-slice.polars_lazy_frame <- slice.polars_data_frame
+slice.dpolars_lf <- slice.dpolars_df
 
 #' Select rows with the lowest or highest values of a variable
 #'
@@ -289,7 +289,7 @@ slice.polars_lazy_frame <- slice.polars_data_frame
 #'   `TRUE`.
 #'
 #' @export
-slice_min.polars_data_frame <- function(
+slice_min.dpolars_df <- function(
   .data,
   order_by,
   ...,
@@ -312,13 +312,13 @@ slice_min.polars_data_frame <- function(
   )
 }
 
-#' @rdname slice_min.polars_data_frame
+#' @rdname slice_min.dpolars_df
 #' @export
-slice_min.polars_lazy_frame <- slice_min.polars_data_frame
+slice_min.dpolars_lf <- slice_min.dpolars_df
 
-#' @rdname slice_min.polars_data_frame
+#' @rdname slice_min.dpolars_df
 #' @export
-slice_max.polars_data_frame <- function(
+slice_max.dpolars_df <- function(
   .data,
   order_by,
   ...,
@@ -341,9 +341,9 @@ slice_max.polars_data_frame <- function(
   )
 }
 
-#' @rdname slice_min.polars_data_frame
+#' @rdname slice_min.dpolars_df
 #' @export
-slice_max.polars_lazy_frame <- slice_max.polars_data_frame
+slice_max.dpolars_lf <- slice_max.dpolars_df
 
 slice_minmax_impl <- function(
   .data,
@@ -441,7 +441,7 @@ slice_minmax_impl <- function(
   out <- out$drop(temp_key)
 
   out <- if (is_grouped && rlang::quo_is_null(by)) {
-    group_by(out, all_of(grps), maintain_order = mo)
+    group_by(add_dpolars_class(out), all_of(grps), maintain_order = mo)
   } else {
     out
   }

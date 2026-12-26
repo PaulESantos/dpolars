@@ -5,15 +5,15 @@
 #' @param .data A Polars Data/LazyFrame
 #' @param var A quoted or unquoted variable name, or a variable index.
 #' @param name An optional column to use to name the returned vector.
-#' @inheritParams slice_tail.polars_data_frame
+#' @inheritParams slice_tail.dpolars_df
 #'
 #' @export
 #' @examplesIf require("dplyr", quietly = TRUE)
-#' pl_test <- as_polars_df(iris)
+#' pl_test <- as_dpolars_df(iris)
 #' pull(pl_test, Sepal.Length)
 #' pull(pl_test, "Sepal.Length")
 
-pull.polars_data_frame <- function(.data, var = -1, name = NULL, ...) {
+pull.dpolars_df <- function(.data, var = -1, name = NULL, ...) {
   data_names <- names(.data)
   var_quo <- rlang::enquo(var)
   error_call <- rlang::current_env()
@@ -52,6 +52,6 @@ pull.polars_data_frame <- function(.data, var = -1, name = NULL, ...) {
   value
 }
 
-#' @rdname pull.polars_data_frame
+#' @rdname pull.dpolars_df
 #' @export
-pull.polars_lazy_frame <- pull.polars_data_frame
+pull.dpolars_lf <- pull.dpolars_df
