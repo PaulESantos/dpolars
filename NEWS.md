@@ -30,3 +30,9 @@
 * `union()`, `union_all()`, `intersect()`, `setdiff()`, `symdiff()`, and
   `setequal()` for Polars `DataFrame` and `LazyFrame` (`setequal()` requires
   collecting `LazyFrame` inputs first).
+
+### Phase 4 — Row mutation verbs
+* `rows_append()`, `rows_insert()`, `rows_update()`, `rows_patch()`,
+  `rows_upsert()`, and `rows_delete()` for Polars `DataFrame` and `LazyFrame`.
+  On `LazyFrame`, use `conflict = "ignore"` / `unmatched = "ignore"` (or call
+  `collect()` first).

@@ -20,8 +20,8 @@ knitr::opts_chunk$set(
 entre las funciones de `dplyr` y su implementación en `dpolars`, indicando
 si funcionan en modo *lazy* y qué diferencias o límites existen.
 
-> **Resumen de cobertura**: 80 de 100 funciones de manipulación de datos en
-> memoria de `dplyr` (58 heredadas del núcleo de `tidypolars` + 22 añadidas
+> **Resumen de cobertura**: 86 de 100 funciones de manipulación de datos en
+> memoria de `dplyr` (58 heredadas del núcleo de `tidypolars` + 28 añadidas
 > en `dpolars`).
 
 ## Cómo usar las equivalencias
@@ -169,14 +169,22 @@ a expresiones `polars` mediante funciones `pl_<función>_dplyr`.
 
 ---
 
-## 8. Funciones de `dplyr` fuera de alcance (20)
+## 8. Mutación de filas (`rows_*`)
+
+| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| :--- | :--- | :--- | :---: | :--- |
+| `rows_append()` | `rows_append()` | `pl$concat(how = "diagonal_relaxed")` | Sí | Valida que columnas de `y` existan en `x`. |
+| `rows_insert()` | `rows_insert()` | `anti` join + `pl$concat()` | Sí* | En `LazyFrame` requiere `conflict = "ignore"`. |
+| `rows_update()` | `rows_update()` | `left` join + `pl$when()$then()$otherwise()` | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
+| `rows_patch()` | `rows_patch()` | `left` join + rellena solo `NA`s | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
+| `rows_upsert()` | `rows_upsert()` | `rows_update()` + `anti` join + `pl$concat()` | Sí | Actualiza coincidencias e inserta nuevas filas. |
+| `rows_delete()` | `rows_delete()` | `anti` join (`nulls_equal = TRUE`) | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
+
+## 9. Funciones de `dplyr` fuera de alcance (14)
 
 Estas funciones no están implementadas actualmente porque ejecutan código R
-arbitrario por grupo, devuelven tablas anidadas o requieren mutaciones por
-clave primaria:
+arbitrario por grupo o devuelven tablas anidadas:
 
-* **Mutación de filas**: `rows_insert`, `rows_append`, `rows_update`,
-  `rows_patch`, `rows_upsert`, `rows_delete`
 * **Iteración / anidamiento**: `group_map`, `group_modify`, `group_walk`,
   `group_nest`, `group_trim`, `nest_by`, `nest_join`
 * **Contexto / orden / inspección**: `glimpse`, `order_by`, `with_order`,

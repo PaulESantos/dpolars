@@ -71,7 +71,8 @@ reference:
   - bind_cols_polars
   - bind_rows_polars
   - setops_polars
-  - has_concept("mutating-joins")
+  - rows_polars
+  - left_join.polars_data_frame
   - semi_join.polars_data_frame
   - cross_join.polars_data_frame
 
@@ -99,6 +100,7 @@ articles:
   contents:
   - dplyr-equivalences
   - new-verbs-and-sets
+  - dplyr-and-dpolars-together
 
 development:
   mode: auto
