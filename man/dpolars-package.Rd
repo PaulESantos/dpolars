@@ -18,11 +18,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Paul Efren Santos \email{maintainer@example.com}
+\strong{Maintainer}: Paul Efren Santos \email{paulefrens@gmail.com}
 
 Authors:
 \itemize{
-  \item Paul Efren Santos \email{maintainer@example.com}
+  \item Paul Efren Santos \email{paulefrens@gmail.com}
   \item Etienne Bacher \email{etienne.bacher@protonmail.com} (Original author of tidypolars (MIT license)) [copyright holder]
 }
 

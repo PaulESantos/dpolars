@@ -1,8 +1,8 @@
 ---
-title: "Equivalencias entre dplyr y dpolars"
+title: "Equivalences Between dplyr and dpolars"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Equivalencias entre dplyr y dpolars}
+  %\VignetteIndexEntry{Equivalences Between dplyr and dpolars}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -15,16 +15,16 @@ knitr::opts_chunk$set(
 )
 ```
 
-`dpolars` ofrece una interfaz compatible con **`dplyr`** respaldada por
-**Polars** (`DataFrame` y `LazyFrame`). Esta viñeta resume la equivalencia
-entre las funciones de `dplyr` y su implementación en `dpolars`, indicando
-si funcionan en modo *lazy* y qué diferencias o límites existen.
+`dpolars` provides a **`dplyr`** interface backed by **Polars** (`DataFrame`
+and `LazyFrame`). This vignette summarizes the mapping between `dplyr`
+functions and their `dpolars` implementations, including *lazy* support and
+notable differences or unsupported arguments.
 
-> **Resumen de cobertura**: 86 de 100 funciones de manipulación de datos en
-> memoria de `dplyr` (58 heredadas del núcleo de `tidypolars` + 28 añadidas
-> en `dpolars`).
+> **Coverage summary**: 86 of 100 non-deprecated, in-memory `dplyr` data
+> manipulation functions (58 inherited from the `tidypolars` core + 28 added in
+> `dpolars`).
 
-## Cómo usar las equivalencias
+## Using the Equivalences
 
 ```{r setup}
 library(dplyr)
@@ -34,158 +34,160 @@ pl_df <- as_dpolars_df(mtcars) # Eager (DataFrame)
 pl_lf <- as_dpolars_lf(mtcars) # Lazy  (LazyFrame)
 ```
 
-Los verbos S3 se despachan automáticamente según la clase del objeto
-(`polars_data_frame` o `polars_lazy_frame`). Las funciones de vectores
-(`ntile`, `percent_rank`, `case_when`, `lag`, etc.) se traducen internamente
-a expresiones `polars` mediante funciones `pl_<función>_dplyr`.
+S3 verbs dispatch automatically based on the object class (`dpolars_df` or
+`dpolars_lf`). Vector functions (`ntile`, `percent_rank`, `case_when`, `lag`,
+etc.) are translated internally to `polars` expressions via `pl_<fn>_dplyr`
+helpers.
 
 ---
 
-## 1. Filas (`filter`, `arrange`, `slice`, `distinct`)
+## 1. Rows (`filter`, `arrange`, `slice`, `distinct`)
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `filter()` | `filter()` | `$filter()` | Sí | Soporta `.by` y `group_by()`. |
-| `filter_out()` | `filter_out()` | `$remove()` | Sí | Disponible para `dplyr >= 1.2.0`. |
-| `arrange()` | `arrange()` | `$sort()` | Sí | Soporta `desc()`. |
-| `distinct()` | `distinct()` | `$unique()` | Sí | Mantiene orden según argumentos. |
-| `slice()` | `slice()` | `$join()` / `$filter()` / `$gather()` | Sí | Índices 1-based; no admite mezclar positivos y negativos ni `.preserve = TRUE`. |
-| `slice_head()` | `slice_head()` | `$head()` | Sí | Soporta `by` y `group_by()`. |
-| `slice_tail()` | `slice_tail()` | `$tail()` | Sí | Soporta `by` y `group_by()`. |
-| `slice_sample()` | `slice_sample()` | `$sample()` | No | Solo `DataFrame`; `weight_by` no admitido. |
-| `slice_min()` | `slice_min()` | `rank()` + `$filter()` + `$sort()` | Sí | Soporta `n`, `prop`, `by`, `with_ties`, `na_rm`. |
-| `slice_max()` | `slice_max()` | `rank()` + `$filter()` + `$sort()` | Sí | Soporta `n`, `prop`, `by`, `with_ties`, `na_rm`. |
+| `filter()` | `filter()` | `$filter()` | Yes | Supports `.by` and `group_by()`. |
+| `filter_out()` | `filter_out()` | `$remove()` | Yes | Available for `dplyr >= 1.2.0`. |
+| `arrange()` | `arrange()` | `$sort()` | Yes | Supports `desc()`. |
+| `distinct()` | `distinct()` | `$unique()` | Yes | Preserves row order based on arguments. |
+| `slice()` | `slice()` | `$join()` / `$filter()` / `$gather()` | Yes | 1-based indices; mixing positive and negative values or `.preserve = TRUE` errors. |
+| `slice_head()` | `slice_head()` | `$head()` | Yes | Supports `by` and `group_by()`. |
+| `slice_tail()` | `slice_tail()` | `$tail()` | Yes | Supports `by` and `group_by()`. |
+| `slice_sample()` | `slice_sample()` | `$sample()` | No | `DataFrame` only; `weight_by` is unsupported. |
+| `slice_min()` | `slice_min()` | `rank()` + `$filter()` + `$sort()` | Yes | Supports `n`, `prop`, `by`, `with_ties`, `na_rm`. |
+| `slice_max()` | `slice_max()` | `rank()` + `$filter()` + `$sort()` | Yes | Supports `n`, `prop`, `by`, `with_ties`, `na_rm`. |
 
 ---
 
-## 2. Columnas (`mutate`, `transmute`, `select`, `rename`, `relocate`, `pull`)
+## 2. Columns (`mutate`, `transmute`, `select`, `rename`, `relocate`, `pull`)
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `mutate()` | `mutate()` | `$with_columns()` | Sí | Soporta `.by`, `.keep`, `.before`, `.after`. |
-| `transmute()` | `transmute()` | `mutate(.keep = "none")` + `$select()` | Sí | Respeta el orden de `...` y conserva grupos. |
-| `select()` | `select()` | `$select()` | Sí | Compatible con helpers de `tidyselect`. |
-| `relocate()` | `relocate()` | `$select()` | Sí | Soporta `.before` y `.after`. |
-| `rename()` | `rename()` | `$rename()` | Sí | — |
-| `rename_with()` | `rename_with()` | `$rename()` | Sí | — |
-| `pull()` | `pull()` | `$get_column()` | Sí | En `LazyFrame` ejecuta `collect()` para devolver vector R. |
+| `mutate()` | `mutate()` | `$with_columns()` | Yes | Supports `.by`, `.keep`, `.before`, `.after`. |
+| `transmute()` | `transmute()` | `mutate(.keep = "none")` + `$select()` | Yes | Preserves `...` column order and groups. |
+| `select()` | `select()` | `$select()` | Yes | Compatible with `tidyselect` helpers. |
+| `relocate()` | `relocate()` | `$select()` | Yes | Supports `.before` and `.after`. |
+| `rename()` | `rename()` | `$rename()` | Yes | — |
+| `rename_with()` | `rename_with()` | `$rename()` | Yes | — |
+| `pull()` | `pull()` | `$get_column()` | Yes | Collects `LazyFrame` inputs to return an R vector. |
 
 ---
 
-## 3. Grupos, resúmenes y conteos
+## 3. Groups, Summaries, and Counts
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `group_by()` | `group_by()` | Atributo `pl_grps` | Sí | `.drop = FALSE` no admitido; `maintain_order` opcional. |
-| `ungroup()` | `ungroup()` | Elimina atributos de grupo | Sí | — |
-| `group_vars()` | `group_vars()` | Lee `pl_grps` | Sí | — |
-| `group_keys()` | `group_keys()` | `$group_by()$agg()` | Sí | — |
-| `group_split()` | `group_split()` | `$partition_by()` | No | Solo `DataFrame`. |
-| `rowwise()` | `rowwise()` | Atributo `grp_type = "rowwise"` | Sí | Incompatible con `group_by()`. |
-| `summarize()` / `summarise()` | `summarize()` / `summarise()` | `$group_by()$agg()` / `$select()` | Sí | `.groups = "rowwise"` no admitido. |
-| `reframe()` | `reframe()` | `$group_by()$agg()` + `$explode()` | Sí | Permite múltiples filas por grupo; siempre desagrupa. |
-| `count()` | `count()` | `$group_by()$len()` | Sí | `wt` no admitido. |
-| `add_count()` | `add_count()` | `pl$len()$over()` | Sí | `wt` no admitido. |
-| `tally()` | `tally()` | `count()` | Sí | `wt` no admitido. |
-| `add_tally()` | `add_tally()` | `add_count()` | Sí | `wt` no admitido. |
+| `group_by()` | `group_by()` | `pl_grps` attribute | Yes | `.drop = FALSE` is unsupported; `maintain_order` is optional. |
+| `ungroup()` | `ungroup()` | Removes group attributes | Yes | — |
+| `group_vars()` | `group_vars()` | Reads `pl_grps` | Yes | — |
+| `group_keys()` | `group_keys()` | `$group_by()$agg()` | Yes | — |
+| `group_split()` | `group_split()` | `$partition_by()` | No | `DataFrame` only. |
+| `rowwise()` | `rowwise()` | `grp_type = "rowwise"` attribute | Yes | Cannot be combined with `group_by()`. |
+| `summarize()` / `summarise()` | `summarize()` / `summarise()` | `$group_by()$agg()` / `$select()` | Yes | `.groups = "rowwise"` is unsupported. |
+| `reframe()` | `reframe()` | `$group_by()$agg()` + `$explode()` | Yes | Allows multiple rows per group; always ungroups. |
+| `count()` | `count()` | `$group_by()$len()` | Yes | `wt` is unsupported. |
+| `add_count()` | `add_count()` | `pl$len()$over()` | Yes | `wt` is unsupported. |
+| `tally()` | `tally()` | `count()` | Yes | `wt` is unsupported. |
+| `add_tally()` | `add_tally()` | `add_count()` | Yes | `wt` is unsupported. |
 
 ---
 
-## 4. Joins y unión de tablas
+## 4. Joins and Binding
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `inner_join()` | `inner_join()` | `$join(how = "inner")` | Sí | Soporta `by` y `join_by()`. |
-| `left_join()` | `left_join()` | `$join(how = "left")` | Sí | — |
-| `right_join()` | `right_join()` | `$join(how = "right")` | Sí | — |
-| `full_join()` | `full_join()` | `$join(how = "full")` | Sí | — |
-| `semi_join()` | `semi_join()` | `$join(how = "semi")` | Sí | — |
-| `anti_join()` | `anti_join()` | `$join(how = "anti")` | Sí | — |
-| `cross_join()` | `cross_join()` | `$join(how = "cross")` | Sí | — |
-| `bind_rows()` | `bind_rows_dpolars()` | `pl$concat(how = "diagonal_relaxed")` | Sí | `dplyr::bind_rows()` no es genérico S3. |
-| `bind_cols()` | `bind_cols_dpolars()` | `pl$concat(how = "horizontal_extend")` | Sí | `dplyr::bind_cols()` no es genérico S3. |
+| `inner_join()` | `inner_join()` | `$join(how = "inner")` | Yes | Supports `by` and `join_by()`. |
+| `left_join()` | `left_join()` | `$join(how = "left")` | Yes | — |
+| `right_join()` | `right_join()` | `$join(how = "right")` | Yes | — |
+| `full_join()` | `full_join()` | `$join(how = "full")` | Yes | — |
+| `semi_join()` | `semi_join()` | `$join(how = "semi")` | Yes | — |
+| `anti_join()` | `anti_join()` | `$join(how = "anti")` | Yes | — |
+| `cross_join()` | `cross_join()` | `$join(how = "cross")` | Yes | — |
+| `bind_rows()` | `bind_rows_dpolars()` | `pl$concat(how = "diagonal_relaxed")` | Yes | `dplyr::bind_rows()` is not an S3 generic. |
+| `bind_cols()` | `bind_cols_dpolars()` | `pl$concat(how = "horizontal_extend")` | Yes | `dplyr::bind_cols()` is not an S3 generic. |
 
 ---
 
-## 5. Operaciones de conjuntos
+## 5. Set Operations
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `union_all()` | `union_all()` | `pl$concat(how = "vertical_relaxed")` | Sí | Alinea el orden de columnas de `y` al de `x`. |
-| `union()` | `union()` | `pl$concat()` + `$unique()` | Sí | Elimina duplicados. |
-| `intersect()` | `intersect()` | `$join(how = "semi", nulls_equal = TRUE)` + `$unique()` | Sí | Trata `NA` igual a `NA`. |
-| `setdiff()` | `setdiff()` | `$join(how = "anti", nulls_equal = TRUE)` + `$unique()` | Sí | Filas en `x` que no están en `y`. |
-| `symdiff()` | `symdiff()` | `concat(anti(x, y), anti(y, x))$unique()` | Sí | Diferencia simétrica sin duplicados. |
-| `setequal()` | `setequal()` | `anti` joins / `$equals()` | No | En `LazyFrame` requiere `collect()` explícito. |
+| `union_all()` | `union_all()` | `pl$concat(how = "vertical_relaxed")` | Yes | Aligns `y` column order to `x`. |
+| `union()` | `union()` | `pl$concat()` + `$unique()` | Yes | Removes duplicates. |
+| `intersect()` | `intersect()` | `$join(how = "semi", nulls_equal = TRUE)` + `$unique()` | Yes | Matches `NA` with `NA`. |
+| `setdiff()` | `setdiff()` | `$join(how = "anti", nulls_equal = TRUE)` + `$unique()` | Yes | Rows in `x` not in `y`. |
+| `symdiff()` | `symdiff()` | `concat(anti(x, y), anti(y, x))$unique()` | Yes | Symmetric difference without duplicates. |
+| `setequal()` | `setequal()` | `anti` joins / `$equals()` | No | Requires calling `collect()` on `LazyFrame` inputs first. |
 
 ---
 
-## 6. Selección y operaciones por columnas / filas
+## 6. Selection and Column-wise / Row-wise Helpers
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `across()` | `across()` | `unpack_across()` | Sí | `where()` no incluye variables creadas en el mismo `mutate()`. |
-| `if_any()` | `if_any()` | `unpack_across()` + `pl$any_horizontal()` | Sí | `.names` no admitido. |
-| `if_all()` | `if_all()` | `unpack_across()` + `pl$all_horizontal()` | Sí | `.names` no admitido. |
-| `pick()` | `pick()` | `pl$struct()` | Sí | Útil con `n_distinct(pick(...))` y expresiones multi-columna. |
-| `c_across()` | `c_across()` | `pl$concat_list()` | Sí | Requiere `rowwise()`. |
+| `across()` | `across()` | `unpack_across()` | Yes | `where()` does not see columns created in the same `mutate()`. |
+| `if_any()` | `if_any()` | `unpack_across()` + `pl$any_horizontal()` | Yes | `.names` is unsupported. |
+| `if_all()` | `if_all()` | `unpack_across()` + `pl$all_horizontal()` | Yes | `.names` is unsupported. |
+| `pick()` | `pick()` | `pl$struct()` | Yes | Useful with `n_distinct(pick(...))` and multi-column expressions. |
+| `c_across()` | `c_across()` | `pl$concat_list()` | Yes | Requires `rowwise()`. |
 
 ---
 
-## 7. Funciones de vectores y ventanas (`R/funs-dplyr.R`)
+## 7. Vector and Window Functions (`R/funs-dplyr.R`)
 
-| Función `dplyr` | Función interna `dpolars` | Vía en Polars | Notas |
+| `dplyr` function | Internal `dpolars` helper | Polars implementation | Notes |
 | :--- | :--- | :--- | :--- |
 | `between()` | `pl_between_dplyr()` | `$is_between(closed = "both")` | — |
 | `case_match()` | `pl_case_match_dplyr()` | `pl$when(...)$then(...)$otherwise(...)` | — |
 | `case_when()` | `pl_case_when_dplyr()` | `pl$when(...)$then(...)$otherwise(...)` | — |
 | `coalesce()` | `pl_coalesce_dplyr()` | `pl$coalesce()` | — |
 | `consecutive_id()` | `pl_consecutive_id_dplyr()` | `pl$struct(...)$rle_id() + 1` | — |
-| `cumall()` | `pl_cumall_dplyr()` | `has_false`/`has_na` con `$cum_max()` | Lógica ternaria de `NA`. |
-| `cumany()` | `pl_cumany_dplyr()` | `has_true`/`has_na` con `$cum_max()` | Lógica ternaria de `NA`. |
-| `cume_dist()` | `pl_cume_dist_dplyr()` | `$rank(method = "max") / n_valid` | `NA`/`NaN` quedan nulos. |
-| `cummean()` | `pl_cummean_dplyr()` | `$cum_sum() / pl$int_range(1, pl$len() + 1)` | Propaga `NA`. |
+| `cumall()` | `pl_cumall_dplyr()` | `has_false`/`has_na` with `$cum_max()` | Three-valued `NA` logic. |
+| `cumany()` | `pl_cumany_dplyr()` | `has_true`/`has_na` with `$cum_max()` | Three-valued `NA` logic. |
+| `cume_dist()` | `pl_cume_dist_dplyr()` | `$rank(method = "max") / n_valid` | `NA`/`NaN` stay missing. |
+| `cummean()` | `pl_cummean_dplyr()` | `$cum_sum() / pl$int_range(1, pl$len() + 1)` | Propagates `NA`. |
 | `dense_rank()` | `pl_dense_rank_dplyr()` | `$rank(method = "dense")` | — |
-| `desc()` | `pl_desc_dplyr()` | `-$rank(method = "dense")` | `NA`/`NaN` al final. |
-| `first()` | `pl_first_dplyr()` | `pl_nth_dplyr(x, 1L)` | Soporta `order_by`, `default`, `na_rm`. |
-| `if_else()` | `pl_ifelse()` | `pl$when()$then()$otherwise()` | Soporta `missing`. |
-| `lag()` | `pl_lag_dplyr()` | `$shift(n)` | Soporta `default`, `order_by`. |
-| `last()` | `pl_last_dplyr()` | `pl_nth_dplyr(x, -1L)` | Soporta `order_by`, `default`, `na_rm`. |
-| `lead()` | `pl_lead_dplyr()` | `$shift(-n)` | Soporta `default`, `order_by`. |
+| `desc()` | `pl_desc_dplyr()` | `-$rank(method = "dense")` | `NA`/`NaN` sorted last. |
+| `first()` | `pl_first_dplyr()` | `pl_nth_dplyr(x, 1L)` | Supports `order_by`, `default`, `na_rm`. |
+| `if_else()` | `pl_ifelse()` | `pl$when()$then()$otherwise()` | Supports `missing`. |
+| `lag()` | `pl_lag_dplyr()` | `$shift(n)` | Supports `default`, `order_by`. |
+| `last()` | `pl_last_dplyr()` | `pl_nth_dplyr(x, -1L)` | Supports `order_by`, `default`, `na_rm`. |
+| `lead()` | `pl_lead_dplyr()` | `$shift(-n)` | Supports `default`, `order_by`. |
 | `min_rank()` | `pl_min_rank_dplyr()` | `$rank(method = "min")` | — |
 | `n()` | `pl_n_dplyr()` | `pl$len()` | — |
-| `n_distinct()` | `pl_n_distinct_dplyr()` | `pl$struct(...)$n_unique()` | Soporta `na.rm`. |
+| `n_distinct()` | `pl_n_distinct_dplyr()` | `pl$struct(...)$n_unique()` | Supports `na.rm`. |
 | `na_if()` | `pl_na_if_dplyr()` | `pl$when(x == y)$then(NA)$otherwise(x)` | — |
 | `near()` | `pl_near_dplyr()` | `(x - y)$abs() < tol` | — |
-| `nth()` | `pl_nth_dplyr()` | `$get(index, null_on_oob = TRUE)` | Soporta `order_by`, `default`, `na_rm`. |
-| `ntile()` | `pl_ntile_dplyr()` | `((r * n) / len)$floor() + 1` | Acepta `ntile(n)` y `ntile(x, n)`. |
-| `percent_rank()` | `pl_percent_rank_dplyr()` | `($rank(method = "min") - 1) / (n_valid - 1)` | `NA`/`NaN` quedan nulos. |
-| `recode_values()` | `pl_recode_values_dplyr()` | `$replace_strict()` | `unmatched` y `ptype` no admitidos. |
+| `nth()` | `pl_nth_dplyr()` | `$get(index, null_on_oob = TRUE)` | Supports `order_by`, `default`, `na_rm`. |
+| `ntile()` | `pl_ntile_dplyr()` | `((r * n) / len)$floor() + 1` | Accepts `ntile(n)` and `ntile(x, n)`. |
+| `percent_rank()` | `pl_percent_rank_dplyr()` | `($rank(method = "min") - 1) / (n_valid - 1)` | `NA`/`NaN` stay missing. |
+| `recode_values()` | `pl_recode_values_dplyr()` | `$replace_strict()` | `unmatched` and `ptype` are unsupported. |
 | `replace_values()` | `pl_replace_values_dplyr()` | `$replace()` | — |
 | `replace_when()` | `pl_replace_when_dplyr()` | `pl$when(...)$then(...)$otherwise(x)` | — |
 | `row_number()` | `pl_row_number_dplyr()` | `pl$int_range()` / `$rank(method = "ordinal")` | — |
-| `when_all()` | `pl_when_all_dplyr()` | `pl$all_horizontal()` | `na_rm`, `size` no admitidos. |
-| `when_any()` | `pl_when_any_dplyr()` | `pl$any_horizontal()` | `na_rm`, `size` no admitidos. |
+| `when_all()` | `pl_when_all_dplyr()` | `pl$all_horizontal()` | `na_rm` and `size` are unsupported. |
+| `when_any()` | `pl_when_any_dplyr()` | `pl$any_horizontal()` | `na_rm` and `size` are unsupported. |
 
 ---
 
-## 8. Mutación de filas (`rows_*`)
+## 8. Row Mutation Verbs (`rows_*`)
 
-| Función `dplyr` | Equivalente `dpolars` | Vía en Polars | Lazy | Notas |
+| `dplyr` function | `dpolars` equivalent | Polars implementation | Lazy | Notes |
 | :--- | :--- | :--- | :---: | :--- |
-| `rows_append()` | `rows_append()` | `pl$concat(how = "diagonal_relaxed")` | Sí | Valida que columnas de `y` existan en `x`. |
-| `rows_insert()` | `rows_insert()` | `anti` join + `pl$concat()` | Sí* | En `LazyFrame` requiere `conflict = "ignore"`. |
-| `rows_update()` | `rows_update()` | `left` join + `pl$when()$then()$otherwise()` | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
-| `rows_patch()` | `rows_patch()` | `left` join + rellena solo `NA`s | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
-| `rows_upsert()` | `rows_upsert()` | `rows_update()` + `anti` join + `pl$concat()` | Sí | Actualiza coincidencias e inserta nuevas filas. |
-| `rows_delete()` | `rows_delete()` | `anti` join (`nulls_equal = TRUE`) | Sí* | En `LazyFrame` requiere `unmatched = "ignore"`. |
+| `rows_append()` | `rows_append()` | `pl$concat(how = "diagonal_relaxed")` | Yes | Validates that columns in `y` exist in `x`. |
+| `rows_insert()` | `rows_insert()` | `anti` join + `pl$concat()` | Yes\* | On `LazyFrame`, use `conflict = "ignore"`. |
+| `rows_update()` | `rows_update()` | `left` join + `pl$when()$then()$otherwise()` | Yes\* | On `LazyFrame`, use `unmatched = "ignore"`. |
+| `rows_patch()` | `rows_patch()` | `left` join + fills only `NA` values | Yes\* | On `LazyFrame`, use `unmatched = "ignore"`. |
+| `rows_upsert()` | `rows_upsert()` | `rows_update()` + `anti` join + `pl$concat()` | Yes | Updates matching keys and inserts new rows. |
+| `rows_delete()` | `rows_delete()` | `anti` join (`nulls_equal = TRUE`) | Yes\* | On `LazyFrame`, use `unmatched = "ignore"`. |
 
-## 9. Funciones de `dplyr` fuera de alcance (14)
+---
 
-Estas funciones no están implementadas actualmente porque ejecutan código R
-arbitrario por grupo o devuelven tablas anidadas:
+## 9. Out-of-Scope `dplyr` Functions (14)
 
-* **Iteración / anidamiento**: `group_map`, `group_modify`, `group_walk`,
+These functions are not currently implemented because they execute arbitrary R
+code per group or return nested R data frames:
+
+* **Group iteration / nesting**: `group_map`, `group_modify`, `group_walk`,
   `group_nest`, `group_trim`, `nest_by`, `nest_join`
-* **Contexto / orden / inspección**: `glimpse`, `order_by`, `with_order`,
+* **Context / ordering / display**: `glimpse`, `order_by`, `with_order`,
   `cur_column`, `cur_group`, `cur_group_id`, `cur_group_rows`

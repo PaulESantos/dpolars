@@ -1,8 +1,8 @@
 ---
-title: "Ejemplos comparados: dplyr vs dpolars"
+title: "Side-by-Side Examples: dplyr vs dpolars"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Ejemplos comparados: dplyr vs dpolars}
+  %\VignetteIndexEntry{Side-by-Side Examples: dplyr vs dpolars}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -15,8 +15,8 @@ knitr::opts_chunk$set(
 )
 ```
 
-Esta viñeta muestra ejemplos lado a lado de `dplyr` y `dpolars` (en modo
-*eager* y *lazy*) para las funciones añadidas en las Fases 1, 2 y 3.
+This vignette shows side-by-side examples of `dplyr` and `dpolars` (in both
+*eager* and *lazy* mode) for the functions added in Phases 1, 2, and 3.
 
 ```{r setup}
 library(dplyr)
@@ -32,9 +32,9 @@ pl_df <- as_dpolars_df(df)
 pl_lf <- as_dpolars_lf(df)
 ```
 
-## Fase 1: `transmute`, `add_tally`, `if_any`, `if_all`, `slice*`
+## Phase 1: `transmute`, `add_tally`, `if_any`, `if_all`, `slice*`
 
-### `transmute()` y `add_tally()`
+### `transmute()` and `add_tally()`
 
 ```{r phase1-transmute-tally}
 # dplyr
@@ -49,7 +49,7 @@ pl_df |> group_by(g) |> add_tally(name = "n_grp")
 pl_lf |> group_by(g) |> transmute(total = x + y, y) |> collect()
 ```
 
-### `if_any()` y `if_all()`
+### `if_any()` and `if_all()`
 
 ```{r phase1-if-any-all}
 # dplyr
@@ -61,7 +61,7 @@ pl_df |> filter(if_any(c(x, y), ~ .x > 15))
 pl_df |> filter(if_all(c(x, y), ~ .x > 2))
 ```
 
-### `slice()`, `slice_min()`, `slice_max()`
+### `slice()`, `slice_min()`, and `slice_max()`
 
 ```{r phase1-slice}
 # dplyr
@@ -77,9 +77,9 @@ pl_df |> slice_min(x, n = 1, with_ties = TRUE)
 pl_df |> slice_max(y, n = 1, with_ties = FALSE, by = g)
 ```
 
-## Fase 2: ranking, acumulados, `reframe`, `pick`, `c_across`
+## Phase 2: Ranking, Cumulative Helpers, `reframe`, `pick`, `c_across`
 
-### Ranking y acumulados
+### Ranking and Cumulative Functions
 
 ```{r phase2-window}
 # dplyr
@@ -93,7 +93,7 @@ df |>
     cl = cumall(y < 5)
   )
 
-# dpolars (eager o lazy con collect())
+# dpolars (eager or lazy with collect())
 pl_df |>
   mutate(
     pr = percent_rank(x),
@@ -105,23 +105,23 @@ pl_df |>
   )
 ```
 
-### `reframe()`, `pick()` y `c_across()`
+### `reframe()`, `pick()`, and `c_across()`
 
 ```{r phase2-reframe-pick}
-# reframe(): salidas multifila por grupo (siempre desagrupa)
+# reframe(): multi-row group outputs (always returns an ungrouped frame)
 df |> group_by(g) |> reframe(vals = unique(x))
 pl_df |> group_by(g) |> reframe(vals = unique(x))
 
-# pick(): selecciona columnas como struct en Polars
+# pick(): selects columns as a Polars struct
 df |> summarize(nd = n_distinct(pick(g, y)))
 pl_df |> summarize(nd = n_distinct(pick(g, y)))
 
-# c_across(): suma por fila en modo rowwise()
+# c_across(): row-wise aggregation inside rowwise()
 df |> rowwise() |> mutate(s = sum(c_across(x:y))) |> ungroup()
 pl_df |> rowwise() |> mutate(s = sum(c_across(x:y))) |> ungroup()
 ```
 
-## Fase 3: operaciones de conjuntos
+## Phase 3: Set Operations
 
 ```{r phase3-sets}
 df1 <- tibble::tibble(x = c(1, 2, 2, NA), y = c("a", "b", "b", "z"))
@@ -136,5 +136,5 @@ union(pl1, pl2)
 intersect(pl1, pl2)
 setdiff(pl1, pl2)
 symdiff(pl1, pl2)
-setequal(pl1, pl1) # DataFrame; en LazyFrame llama primero a collect()
+setequal(pl1, pl1) # DataFrame only; call collect() on LazyFrames first
 ```

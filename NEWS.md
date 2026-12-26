@@ -31,6 +31,16 @@
   `setequal()` for Polars `DataFrame` and `LazyFrame` (`setequal()` requires
   collecting `LazyFrame` inputs first).
 
+### Architecture & conflict-free design
+* Introduced dedicated `dpolars_df` / `dpolars_lf` classes via
+  `as_dpolars_df()` / `as_dpolars_lf()` and `is_dpolars_df()` / `is_dpolars_lf()`
+  for zero S3 or masking conflicts with `dplyr`, `polars`, and `tidypolars`.
+* Rebranded internal helpers and options (`dpolars_options`, `.dp`,
+  `bind_rows_dpolars()`, `bind_cols_dpolars()`, `duplicated_rows_dpolars()`,
+  `partition_by_dpolars()`).
+* Added a `tidyverse`-style startup banner in `R/zzz.R` (silenceable with
+  `options(dpolars.quiet = TRUE)` or `suppressPackageStartupMessages()`).
+
 ### Phase 4 — Row mutation verbs
 * `rows_append()`, `rows_insert()`, `rows_update()`, `rows_patch()`,
   `rows_upsert()`, and `rows_delete()` for Polars `DataFrame` and `LazyFrame`.

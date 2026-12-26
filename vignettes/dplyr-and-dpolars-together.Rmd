@@ -1,8 +1,8 @@
 ---
-title: "Uso conjunto de dplyr y dpolars sin conflictos"
+title: "Using dplyr and dpolars Together Without Conflicts"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Uso conjunto de dplyr y dpolars sin conflictos}
+  %\VignetteIndexEntry{Using dplyr and dpolars Together Without Conflicts}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -15,106 +15,98 @@ knitr::opts_chunk$set(
 )
 ```
 
-Una pregunta frecuente al usar un backend alternativo de `dplyr` es si cargar
-ambos paquetes produce conflictos de nombres (como ocurre con `stats::filter()`
-o `MASS::select()`). Con **`dpolars` no hay conflictos con `dplyr`**.
+A common question when adopting an alternative `dplyr` backend is whether
+loading both packages creates name conflicts (like `stats::filter()` or
+`MASS::select()`). With **`dpolars`, there are no conflicts with `dplyr`,
+`polars`, or `tidypolars`**.
 
-## ¿Por qué no existen conflictos?
+## Why There Are No Conflicts
 
-`dpolars` **no exporta** versiones nuevas de `filter()`, `select()`,
-`mutate()`, `summarize()`, `rows_insert()`, etc. En su lugar, registra
-**métodos S3** sobre los genéricos que ya define `dplyr`:
+`dpolars` does **not** export new versions of `filter()`, `select()`,
+`mutate()`, `summarize()`, `rows_insert()`, etc. Instead, it registers **S3
+methods** on its own dedicated classes (`dpolars_df` and `dpolars_lf`):
 
-* Si el objeto es un `data.frame` o `tibble`, R despacha el método de
-  **`dplyr`**.
-* Si el objeto es un `polars_data_frame` o `polars_lazy_frame`, R despacha el
-  método de **`dpolars`**.
+* Plain `data.frame` / `tibble` objects dispatch to **`dplyr`**.
+* `dpolars_df` / `dpolars_lf` objects (created with `as_dpolars_df()` /
+  `as_dpolars_lf()`) dispatch to **`dpolars`**.
+* `polars_data_frame` / `polars_lazy_frame` objects remain untouched for
+  **`polars`** and **`tidypolars`**.
 
-Puedes cargar ambos paquetes en **cualquier orden**:
+You can load all packages in **any order**:
 
 ```{r load-order}
-# Orden 1
 library(dplyr)
-library(dpolars)
-
-# Orden 2 (idéntico resultado, 0 funciones enmascaradas de dplyr)
-# library(dpolars)
-# library(dplyr)
+library(tidypolars)
+library(dpolars) # 0 S3 overwrites, 0 masked objects
 ```
 
-> El único aviso que verás al cargar `dpolars` corresponde a `head` y `tail`
-> para objetos Polars (`polars::head.dpolars_df` → versión mejorada de
-> `dpolars`), **no** a funciones de `dplyr`.
-
-## Mismo flujo de trabajo con `dplyr` y `dpolars`
+## Using `dplyr` and `dpolars` in the Same Workflow
 
 ```{r workflow}
 library(dplyr)
 library(dpolars)
 
-# Datos iniciales como tibble (dplyr)
-ventas_tbl <- tibble::tibble(
+# Start with a regular tibble (dplyr)
+sales_tbl <- tibble::tibble(
   id = 1:5,
-  region = c("norte", "norte", "sur", "sur", "norte"),
-  monto = c(100, 250, 80, NA, 150)
+  region = c("north", "north", "south", "south", "north"),
+  amount = c(100, 250, 80, NA, 150)
 )
 
-# 1. Procesamiento pesado en Polars (dpolars, sin cambiar la sintaxis)
-resumen_pl <- as_dpolars_lf(ventas_tbl) |>
-  filter(!is.na(monto)) |>
-  mutate(monto_igv = monto * 1.18) |>
+# 1. Lazy pipeline in Polars (dpolars, identical dplyr syntax)
+summary_pl <- as_dpolars_lf(sales_tbl) |>
+  filter(!is.na(amount)) |>
+  mutate(amount_tax = amount * 1.18) |>
   group_by(region) |>
   summarize(
     n = n(),
-    total = sum(monto_igv),
-    promedio = mean(monto_igv)
+    total = sum(amount_tax),
+    avg = mean(amount_tax)
   ) |>
   arrange(desc(total)) |>
   collect() |>
   as_tibble()
 
-# 2. Actualizar filas nuevas con rows_upsert() en dpolars (DataFrame)
-nuevas_pl <- as_dpolars_df(tibble::tibble(
+# 2. Update and insert rows with rows_upsert() in dpolars (DataFrame)
+updates_pl <- as_dpolars_df(tibble::tibble(
   id = c(4L, 6L),
-  region = c("sur", "centro"),
-  monto = c(120, 300)
+  region = c("south", "central"),
+  amount = c(120, 300)
 ))
 
-ventas_actualizadas_pl <- as_dpolars_df(ventas_tbl) |>
-  rows_upsert(nuevas_pl, by = "id") |>
+sales_updated <- as_dpolars_df(sales_tbl) |>
+  rows_upsert(updates_pl, by = "id") |>
   as_tibble()
 
-# 3. Combinar el resultado con código dplyr normal (sobre tibble)
-reporte_final <- ventas_actualizadas_pl |>
-  left_join(resumen_pl, by = "region") |>
-  mutate(peso_pct = round(100 * monto / total, 1)) |>
-  select(id, region, monto, total, peso_pct)
+# 3. Continue with standard dplyr on the resulting tibble
+final_report <- sales_updated |>
+  left_join(summary_pl, by = "region") |>
+  mutate(share_pct = round(100 * amount / total, 1)) |>
+  select(id, region, amount, total, share_pct)
 ```
 
-En todo este pipeline se usaron exactamente los mismos nombres de verbo
-(`filter`, `mutate`, `group_by`, `summarize`, `arrange`, `rows_upsert`,
-`left_join`, `select`) sobre `tibble`, `polars_data_frame` y
-`polars_lazy_frame`, **sin prefijos ni colisiones**.
+Every verb (`filter`, `mutate`, `group_by`, `summarize`, `arrange`,
+`rows_upsert`, `left_join`, `select`) uses the exact same name on `tibble`,
+`dpolars_df`, and `dpolars_lf`, **without prefixes or collisions**.
 
-## Verificar el despacho S3
+## Checking S3 Dispatch
 
-Puedes comprobar qué método se ejecuta para cada clase:
+You can inspect which method is registered for each class:
 
 ```{r dispatch}
 methods("filter")
 methods("rows_upsert")
 ```
 
-## Única excepción: funciones no genéricas de `dplyr`
+## Only Exception: Non-Generic `dplyr` Functions
 
-Las pocas funciones de `dplyr` que **no son genéricos S3** no pueden
-despacharse automáticamente por clase. Por eso `dpolars` usa un sufijo
-explícito para evitar enmascararlas:
+A few `dplyr` functions are **not S3 generics** and therefore cannot dispatch
+by class. `dpolars` exposes them with an explicit `_dpolars` suffix:
 
-| `dplyr` (no genérico) | `dpolars` |
+| `dplyr` (non-generic) | `dpolars` |
 | :--- | :--- |
 | `dplyr::bind_rows()` | `bind_rows_dpolars()` |
 | `dplyr::bind_cols()` | `bind_cols_dpolars()` |
 
-Y si en algún momento quieres invocar una traducción de vector sin cargar el
-paquete original, puedes usar `.dp$` (por ejemplo `.dp$between_dplyr(x, 1, 3)`).
+To invoke a vector translation without attaching its source package, use `.dp$`
+(for example, `.dp$between_dplyr(x, 1, 3)`).

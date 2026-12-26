@@ -13,9 +13,9 @@ home:
     A focused R package providing a dplyr interface backed by Polars
     DataFrames and LazyFrames.
   links:
-  - text: Equivalencias dplyr vs dpolars
+  - text: dplyr vs dpolars equivalences
     href: articles/dplyr-equivalences.html
-  - text: Ver tidypolars (origen MIT)
+  - text: View tidypolars (MIT origin)
     href: https://github.com/etiennebacher/tidypolars
 
 authors:
@@ -89,13 +89,14 @@ reference:
   desc: >
     Helper functions, re-exports from `polars`, and global options.
   contents:
+  - as_dpolars_df
   - partition_by_dpolars
   - reexports
   - dpolars_options
   - .dp
 
 articles:
-- title: Equivalencias y ejemplos
+- title: Guides and Examples
   navbar: ~
   contents:
   - dplyr-equivalences

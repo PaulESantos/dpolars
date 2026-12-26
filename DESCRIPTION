@@ -6,7 +6,7 @@ Authors@R:
     c(person(given = "Paul Efren",
              family = "Santos",
              role = c("aut", "cre"),
-             email = "maintainer@example.com"),
+             email = "paulefrens@gmail.com"),
       person(given = "Etienne",
              family = "Bacher",
              role = c("aut", "cph"),

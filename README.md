@@ -7,7 +7,7 @@ It builds directly on the `dplyr` core of [`tidypolars`](https://github.com/etie
 ## Why `dpolars`?
 
 * **Single, focused scope**: only `dplyr` verbs, tidyselect/expression translation, and `dplyr` vector helpers on top of Polars.
-* **Eager & Lazy**: works seamlessly on both `polars_data_frame` and `polars_lazy_frame` (where supported by Polars).
+* **Eager & Lazy**: works seamlessly on both `dpolars_df` and `dpolars_lf` (created via `as_dpolars_df()` / `as_dpolars_lf()`).
 * **Lightweight dependencies**: requires `polars (>= 2.0.0)` and `dplyr (> 1.1.4)` without pulling in `tidyr`, `stringr`, or `lubridate`.
 
 ## Installation
@@ -78,11 +78,13 @@ setequal(df1, df1)
 | **Vector & Window Helpers** | `between`, `case_match`, `case_when`, `coalesce`, `consecutive_id`, `cumall`, `cumany`, `cume_dist`, `cummean`, `dense_rank`, `desc`, `first`, `if_else`, `lag`, `last`, `lead`, `min_rank`, `n`, `n_distinct`, `na_if`, `near`, `nth`, `ntile`, `percent_rank`, `recode_values`, `replace_values`, `replace_when`, `row_number`, `when_all`, `when_any` |
 | **Lazy & Inspection** | `collect`, `compute`, `explain`, `show_query`, `head`, `tail`, `summary`, `as_tibble` |
 
-## Zero Name Conflicts with `dplyr`
+## Zero Name Conflicts with `dplyr`, `polars`, and `tidypolars`
 
-`dpolars` registers **S3 methods** on `dplyr`'s generics (instead of masking `filter()`, `select()`, `mutate()`, etc.), so you can load `library(dplyr)` and `library(dpolars)` in **any order with zero masking conflicts**. Plain `data.frame` / `tibble` objects continue dispatching to `dplyr`, while `polars_data_frame` / `polars_lazy_frame` objects dispatch to `dpolars`.
+`dpolars` registers **S3 methods** on its own `dpolars_df` and `dpolars_lf` classes (wrapping Polars frames via `as_dpolars_df()` / `as_dpolars_lf()`), so you can load `library(dplyr)`, `library(polars)`, `library(tidypolars)`, and `library(dpolars)` in **any order with zero conflicts**.
 
-> **Note**: Do not load `dpolars` and `tidypolars` in the same R session — both register S3 methods for `dplyr` generics on `polars_data_frame` / `polars_lazy_frame`.
+* `data.frame` / `tibble` → **`dplyr`**
+* `polars_data_frame` / `polars_lazy_frame` → **`tidypolars`** (and `polars`)
+* `dpolars_df` / `dpolars_lf` → **`dpolars`**
 
 ### Out of Scope / Not Yet Implemented (14 functions)
 
