@@ -1,4 +1,4 @@
-# dpolars 0.1.0.9000
+# dpolars 0.1.0
 
 * Initial package scaffold derived from the `dplyr` core of `tidypolars`
   (0.20.0.9000, MIT License).
