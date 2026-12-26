@@ -1,0 +1,114 @@
+/*
+Combined theme inspired by tidypolars (extra.scss, based on Matthew Kay's ggblend)
+and dplyr's clean tidytemplate palette (#365a7a + #0B7189).
+*/
+
+.navbar {
+  border-bottom: solid 0.2rem #365a7a;
+  background-color: #ffffff !important;
+}
+
+.navbar-brand {
+  font-size: var(--bs-nav-link-font-size);
+  font-weight: 700;
+  color: #365a7a;
+  letter-spacing: -0.02em;
+}
+
+.page-header {
+  min-height: 1rem !important;
+}
+
+.page-header > img.logo {
+  width: 180px;
+}
+
+h6, .h6,
+h5, .h5,
+h4, .h4,
+h3, .h3,
+h2, .h2,
+h1, .h1 {
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: #2f3e4e;
+}
+
+ul.dropdown-menu.show > li > h6.dropdown-header {
+  margin-top: 0rem;
+}
+
+h1, .h1 {
+  font-size: calc(1.375rem + 1vw);
+  font-weight: 700;
+  color: #243b53;
+}
+
+h2, .h2 {
+  font-size: calc(1.325rem + 0.5vw);
+}
+
+h3, .h3 {
+  font-size: calc(1.25rem + 0.5vw);
+  color: #0B7189;
+}
+
+@media (min-width: 1200px) {
+  h1, .h1 {
+    font-size: 2rem;
+  }
+
+  h2, .h2 {
+    font-size: 1.75rem;
+  }
+
+  h3, .h3 {
+    font-size: 1.3rem;
+  }
+}
+
+pre {
+  padding: 0.9rem 1rem 1rem;
+  background-color: #f6f6f6;
+  border: none;
+  border-radius: 0.5em;
+}
+
+.ref-index h2 {
+  margin-top: 2rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.35rem;
+}
+
+.ref-index h3 {
+  margin-top: 1.25rem;
+  color: #365a7a;
+}
+
+aside h2,
+aside .h2 {
+  margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+div.row aside.col-md-3 {
+  margin-top: 6rem;
+}
+
+ul {
+  margin-bottom: 1rem !important;
+}
+
+p {
+  margin-bottom: 0.5rem;
+}
+
+table {
+  font-size: 0.94rem;
+}
+
+table thead th {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}

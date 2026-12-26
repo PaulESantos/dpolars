@@ -8,6 +8,15 @@
 \description{
 A focused R package providing a 'dplyr' interface backed by 'Polars' DataFrames and LazyFrames. Built from the 'dplyr' core of 'tidypolars' (MIT License, copyright 2023 tidypolars authors) and focused on expanding 'dplyr' verb and vector function coverage.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/PaulESantos/dpolars}
+  \item \url{https://paulesantos.github.io/dpolars/}
+  \item Report bugs at \url{https://github.com/PaulESantos/dpolars/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Paul Efren Santos \email{maintainer@example.com}
 
